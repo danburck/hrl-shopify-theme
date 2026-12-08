@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prototype A · SEEKER as an object</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<style>
+  body { overflow-x: hidden; }
+  .stage { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden;
+    background: #1b1a07 url(../assets/green-haze.webp) center/cover no-repeat; perspective: 1100px; }
+  .stage::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, transparent 30%, rgba(10,10,4,.65) 100%); pointer-events: none; }
+  .bigword { position: absolute; inset: 0; display: grid; place-items: center; z-index: 0; pointer-events: none;
+    font: 700 clamp(90px, 22vw, 360px)/.8 var(--title); color: rgba(255,251,41,.13); letter-spacing: -.02em; text-transform: uppercase; transition: transform .2s ease-out; }
+  .object { position: relative; z-index: 2; width: min(62vw, 520px); aspect-ratio: 914/1046; transform-style: preserve-3d; will-change: transform; cursor: grab; touch-action: none;
+    transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .object.is-live { transition: transform .08s linear; }
+  .object img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 40px 40px rgba(0,0,0,.55)); transform: translateZ(40px); user-select: none; -webkit-user-drag: none; }
+  .glare { position: absolute; inset: 0; transform: translateZ(41px); pointer-events: none; mix-blend-mode: soft-light; opacity: .9;
+    -webkit-mask: url(../assets/cap-photo.webp) center/contain no-repeat; mask: url(../assets/cap-photo.webp) center/contain no-repeat;
+    background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255,255,230,.9), rgba(255,255,200,0) 45%); }
+  .floor { position: absolute; z-index: 1; left: 50%; bottom: 13%; width: min(48vw, 420px); height: 40px; transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,0,0,.6), transparent 70%); filter: blur(6px); transition: transform .2s ease-out; }
+  .hotspot { position: absolute; z-index: 3; transform: translateZ(60px); width: 26px; height: 26px; margin: -13px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    background: var(--yellow); box-shadow: 0 0 0 0 rgba(255,251,41,.6); animation: ping 2.4s infinite; }
+  .hotspot::after { content: "+"; display: grid; place-items: center; height: 100%; font: 700 18px/1 var(--title); color: var(--ink); }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(255,251,41,.55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(255,251,41,0); } }
+  .note { position: absolute; z-index: 5; max-width: 250px; padding: 14px 16px; border-radius: 12px; background: rgba(16,16,16,.88); backdrop-filter: blur(8px);
+    color: #fff; font-size: 17px; line-height: 1.3; opacity: 0; transform: translateY(6px); transition: .25s; pointer-events: none; }
+  .note b { display: block; font: 700 12px var(--title); letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); margin-bottom: 4px; }
+  .note.is-open { opacity: 1; transform: none; }
+  .hint { white-space: nowrap; font-size: 11px !important; position: absolute; z-index: 4; top: 92px; left: 50%; transform: translateX(-50%); font: 700 12px var(--title); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,251,41,.75); }
+  .panel { position: absolute; z-index: 4; left: 28px; right: 28px; bottom: 56px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .panel .p-title { font-size: clamp(44px, 7vw, 92px); }
+  .panel p { margin: 6px 0 0; font-size: 20px; color: #f4f1c6; max-width: 420px; }
+  .panel .right { display: flex; align-items: center; gap: 18px; }
+  @media (max-width: 700px) { .panel { bottom: 50px; } .panel .right { width: 100%; justify-content: space-between; } .object { width: 82vw; } }
+</style>
+</head>
+<body>
+<header class="p-header"><a href="../"><img src="../assets/HRL_logo.svg" alt="HRL"></a><nav><a href="#">Journal Club</a><a href="#">Caps</a></nav></header>
+
+<main class="stage" id="stage">
+  <div class="bigword" id="bigword">Seeker</div>
+  <div class="hint" id="hint">Drag to turn it · tap the +</div>
+  <div class="floor" id="floor"></div>
+  <div class="object" id="object">
+    <img src="../assets/cap-photo.webp" alt="SEEKER cap, black canvas with white embroidery" draggable="false">
+    <div class="glare"></div>
+    <button class="hotspot" style="left:50%;top:57%" data-note="front" aria-label="Front embroidery"></button>
+    <button class="hotspot" style="left:50%;top:12%" data-note="back" aria-label="Back embroidery"></button>
+    <button class="hotspot" style="left:22%;top:38%" data-note="fabric" aria-label="Fabric"></button>
+  </div>
+  <div class="note" id="note-front"><b>Front</b>“Hyper Real Love, Journal Club”, embroidered in white.</div>
+  <div class="note" id="note-back"><b>Back</b>“why rush?” A reminder, right where you can't see it.</div>
+  <div class="note" id="note-fabric"><b>Canvas</b>100% organic cotton, made in Portugal. Six panels, unstructured.</div>
+
+  <div class="panel">
+    <div><h1 class="p-title">Seeker</h1><p>Pre-order. Ships within 2–5 business days, or pick it up at the next Journal Club.</p></div>
+    <div class="right"><span class="p-price">€65,00</span><a class="p-buy" href="/checkout?product=seeker">Buy now</a></div>
+  </div>
+</main>
+
+<div class="p-tag">Prototype A · the cap as an object <a href="../">all prototypes</a></div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage'), obj = document.getElementById('object'), floor = document.getElementById('floor'), word = document.getElementById('bigword');
+  let rx = 8, ry = -14, dragging = false, last = null, idle = 0;
+  const apply = () => {
+    obj.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    obj.style.setProperty('--gx', `${50 - ry * 1.6}%`); obj.style.setProperty('--gy', `${40 + rx * 1.6}%`);
+    obj.querySelector('.glare').style.setProperty('--gx', `${50 - ry * 1.6}%`); obj.querySelector('.glare').style.setProperty('--gy', `${40 + rx * 1.6}%`);
+    floor.style.transform = `translateX(calc(-50% + ${ry * 1.2}px)) scaleX(${1 - Math.abs(ry) / 140})`;
+    word.style.transform = `translate(${ry * -1.4}px, ${rx * 1.2}px)`;
+  };
+  const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+  // Hover: the cap follows the pointer
+  stage.addEventListener('pointermove', (e) => {
+    if (dragging) {
+      ry = clamp(ry + (e.clientX - last.x) * 0.35, 38); rx = clamp(rx - (e.clientY - last.y) * 0.3, 28); last = { x: e.clientX, y: e.clientY };
+    } else if (e.pointerType === 'mouse') {
+      const r = stage.getBoundingClientRect();
+      ry = ((e.clientX - r.left) / r.width - .5) * 40; rx = -((e.clientY - r.top) / r.height - .5) * 26;
+    }
+    idle = 0; obj.classList.add('is-live'); apply();
+  });
+  obj.addEventListener('pointerdown', (e) => { dragging = true; last = { x: e.clientX, y: e.clientY }; obj.setPointerCapture(e.pointerId); obj.style.cursor = 'grabbing'; document.getElementById('hint').style.opacity = 0; });
+  obj.addEventListener('pointerup', () => { dragging = false; obj.style.cursor = 'grab'; obj.classList.remove('is-live'); });
+  stage.addEventListener('pointerleave', () => { obj.classList.remove('is-live'); rx = 8; ry = -14; apply(); });
+  // Phone: tilt with the device
+  window.addEventListener('deviceorientation', (e) => { if (e.gamma == null || dragging) return; ry = clamp(e.gamma * 0.9, 34); rx = clamp((e.beta - 45) * -0.5, 24); obj.classList.add('is-live'); apply(); });
+  // Slow breathing when nobody touches it
+  setInterval(() => { if (++idle > 30 && !dragging) { const t = Date.now() / 1600; ry = Math.sin(t) * 18; rx = 6 + Math.cos(t * .8) * 5; obj.classList.remove('is-live'); apply(); } }, 100);
+  // Hotspot notes
+  document.querySelectorAll('.hotspot').forEach((h) => h.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const n = document.getElementById('note-' + h.dataset.note), open = n.classList.contains('is-open');
+    document.querySelectorAll('.note').forEach((x) => x.classList.remove('is-open'));
+    if (!open) { const r = h.getBoundingClientRect(), s = stage.getBoundingClientRect(); n.style.left = Math.min(r.right + 14 - s.left, s.width - 270) + 'px'; n.style.top = (r.top - s.top - 10) + 'px'; n.classList.add('is-open'); }
+  }));
+  document.addEventListener('click', () => document.querySelectorAll('.note').forEach((x) => x.classList.remove('is-open')));
+  apply();
+})();
+</script>
+</body>
+</html>

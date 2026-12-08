@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prototype B · SEEKER in 3D</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<style>
+  body { overflow: hidden; }
+  .stage { position: relative; height: 100svh; background: #121208 url(../assets/green-haze.webp) center/cover no-repeat; }
+  .stage::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,16,16,.55), rgba(16,16,16,0) 35%, rgba(16,16,16,0) 60%, rgba(16,16,16,.8)); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  .ui { position: absolute; left: 28px; right: 28px; bottom: 56px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; pointer-events: none; }
+  .ui > * { pointer-events: auto; }
+  .ui .p-title { font-size: clamp(44px, 7vw, 92px); }
+  .ui p { margin: 6px 0 0; font-size: 20px; color: #f4f1c6; max-width: 420px; }
+  .views { display: flex; gap: 8px; margin-top: 16px; }
+  .views button { font: 700 12px var(--title); letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); background: rgba(16,16,16,.6); border: 1px solid rgba(255,251,41,.5);
+    border-radius: 99px; padding: 8px 14px; cursor: pointer; }
+  .views button:hover, .views button.on { background: var(--yellow); color: var(--ink); }
+  .right { display: flex; align-items: center; gap: 18px; }
+  .hint { white-space: nowrap; font-size: 11px !important; position: absolute; top: 92px; left: 50%; transform: translateX(-50%); font: 700 12px var(--title); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,251,41,.75); transition: opacity .4s; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; font: 700 13px var(--title); letter-spacing: .14em; text-transform: uppercase; }
+  @media (max-width: 700px) { .right { width: 100%; justify-content: space-between; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<header class="p-header"><a href="../"><img src="../assets/HRL_logo.svg" alt="HRL"></a><nav><a href="#">Journal Club</a><a href="#">Caps</a></nav></header>
+<main class="stage">
+  <div class="loading" id="loading">Loading the cap…</div>
+  <canvas id="c" aria-label="3D model of the SEEKER cap. Drag to turn it."></canvas>
+  <div class="hint" id="hint">Drag to turn · scroll or pinch to zoom</div>
+  <div class="ui">
+    <div>
+      <h1 class="p-title">Seeker</h1>
+      <p>Black organic cotton, white embroidery. “why rush?” on the back.</p>
+      <div class="views"><button data-view="front" class="on">Front</button><button data-view="side">Side</button><button data-view="back">Back</button><button data-view="top">Top</button></div>
+    </div>
+    <div class="right"><span class="p-price">€65,00</span><a class="p-buy" href="/checkout?product=seeker">Buy now</a></div>
+  </div>
+</main>
+<div class="p-tag">Prototype B · a real 3D cap, built in code <a href="../">all prototypes</a></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+camera.position.set(1.4, 1.3, 6.4);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 3.6; controls.maxDistance = 9;
+controls.minPolarAngle = 0.15; controls.maxPolarAngle = 1.75;
+controls.target.set(0, 0.25, 0.3);
+controls.autoRotate = true; controls.autoRotateSpeed = 1.1;
+
+/* ---------- textures made in code ---------- */
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// Canvas weave as a bump map
+const weave = canvasTexture(512, 512, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) {
+    const on = ((x + y) / 4) % 2 === 0; const n = Math.random() * 40;
+    g.fillStyle = on ? `rgb(${150 + n},${150 + n},${150 + n})` : `rgb(${90 + n},${90 + n},${90 + n})`; g.fillRect(x, y, 4, 4);
+  }
+});
+weave.colorSpace = THREE.NoColorSpace; weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(10, 6);
+
+const fabric = new THREE.MeshStandardMaterial({ color: 0x1e1e1c, roughness: 0.95, metalness: 0, bumpMap: weave, bumpScale: 0.6, side: THREE.DoubleSide });
+const stitchMat = new THREE.MeshStandardMaterial({ color: 0x3a3a37, roughness: 1 });
+
+// Embroidery: white text drawn on a transparent canvas, with a slight raised look
+function embroidery(lines) {
+  return canvasTexture(1024, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.shadowOffsetY = 3; g.fillStyle = '#f1f0ea';
+    for (const l of lines) {
+      g.font = l.font;
+      if (l.arc) { // letters along an arc, like on the real cap
+        const R = l.arc, total = g.measureText(l.text).width; let x = -total / 2;
+        for (const ch of l.text) { const cw = g.measureText(ch).width;
+          g.save(); g.translate(w / 2, l.y + R); g.rotate((x + cw / 2) / R); g.fillText(ch, 0, -R); g.restore(); x += cw; }
+      } else g.fillText(l.text, w / 2, l.y);
+    }
+  });
+}
+const frontText = embroidery([
+  { text: 'HYPER REAL LOVE', font: '700 104px "Istok Web", Arial, sans-serif', y: 250, arc: 1100 },
+  { text: 'Journal Club', font: 'italic 80px "IM Fell DW Pica", Georgia, serif', y: 370 },
+]);
+const backText = embroidery([{ text: 'why rush?', font: 'italic 130px "IM Fell DW Pica", Georgia, serif', y: 300, arc: 700 }]);
+const decal = (map) => new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+
+/* ---------- the cap ---------- */
+const cap = new THREE.Group();
+const SX = 1, SY = 0.82, SZ = 1.1; // crown proportions
+// Crown: the top half of a squashed sphere
+const crown = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48, 0, Math.PI * 2, 0, Math.PI / 2), fabric);
+crown.scale.set(SX, SY, SZ); crown.castShadow = true; cap.add(crown);
+// Back opening: a dark arch cut-in look
+const arch = new THREE.Mesh(new THREE.SphereGeometry(1.004, 48, 16, Math.PI * 1.5 - 0.42, 0.84, Math.PI / 2 - 0.42, 0.42),
+  new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 1, side: THREE.DoubleSide }));
+arch.scale.copy(crown.scale); cap.add(arch);
+// Strap with buckle across the opening
+const strap = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.09, 0.03), fabric); strap.position.set(0, 0.06, -SZ * 0.985); cap.add(strap);
+const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.04), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: .6, roughness: .35 }));
+buckle.position.set(0.18, 0.06, -SZ * 1.0); cap.add(buckle);
+// Panel seams: six meridians
+for (let i = 0; i < 6; i++) {
+  const phi = (i / 6) * Math.PI * 2 + Math.PI / 2;
+  const pts = []; for (let k = 0; k <= 40; k++) { const th = (k / 40) * (Math.PI / 2) * 0.985;
+    pts.push(new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * SX * 1.004, Math.cos(th) * SY * 1.004, Math.sin(phi) * Math.sin(th) * SZ * 1.004)); }
+  cap.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.007, 6), stitchMat));
+}
+// Eyelets
+for (let i = 0; i < 6; i++) {
+  const phi = (i / 6) * Math.PI * 2 + Math.PI / 2 + Math.PI / 6, th = 0.62;
+  const p = new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * SX, Math.cos(th) * SY, Math.sin(phi) * Math.sin(th) * SZ);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.011, 8, 20), stitchMat);
+  ring.position.copy(p).multiplyScalar(1.003); ring.lookAt(p.clone().multiplyScalar(2)); cap.add(ring);
+}
+// Button on top
+const button = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 12), fabric); button.scale.y = 0.5; button.position.y = SY; cap.add(button);
+// Front and back embroidery as thin shells over the crown
+const front = new THREE.Mesh(new THREE.SphereGeometry(1.006, 64, 24, Math.PI / 2 - 0.8, 1.6, 0.78, 0.66), decal(frontText));
+front.scale.copy(crown.scale); cap.add(front);
+const back = new THREE.Mesh(new THREE.SphereGeometry(1.006, 48, 16, Math.PI * 1.5 - 0.45, 0.9, Math.PI / 2 - 0.72, 0.28), decal(backText));
+back.scale.copy(crown.scale); cap.add(back);
+
+// Brim: a curved visor that follows the front of the crown and bends down at the sides
+const BR = (u, v) => { const a = (u - 0.5) * Math.PI * 0.8;            // -81..81 degrees around the front
+  const reach = 0.9 * Math.cos(a) ** 0.9, side = Math.sin(a);
+  return new THREE.Vector3(Math.sin(a) * (SX + 0.06 * v), -0.1 * v - side * side * 0.12 * v * (0.5 + v), Math.cos(a) * SZ + reach * v); };
+function brimGeometry() {
+  const segU = 72, segV = 14, geo = new THREE.BufferGeometry(), pos = [], uv = [], idx = [];
+  for (let j = 0; j <= segV; j++) for (let i = 0; i <= segU; i++) { const p = BR(i / segU, j / segV); pos.push(p.x, p.y, p.z); uv.push(i / segU, j / segV); }
+  for (let j = 0; j < segV; j++) for (let i = 0; i < segU; i++) { const a = j * (segU + 1) + i, b = a + segU + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  geo.setIndex(idx); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals(); return geo;
+}
+const brimTop = new THREE.Mesh(brimGeometry(), fabric); brimTop.castShadow = true; cap.add(brimTop);
+// Brim edge: a soft rolled edge
+{ const pts = []; for (let i = 0; i <= 72; i++) pts.push(BR(i / 72, 1));
+  cap.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 0.018, 8), fabric)); }
+// Stitch rows parallel to the edge
+for (const k of [0.62, 0.74, 0.86]) {
+  const pts = []; for (let i = 3; i <= 69; i++) pts.push(BR(i / 72, k).add(new THREE.Vector3(0, 0.008, 0)));
+  cap.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 100, 0.004, 5), stitchMat));
+}
+// Dark inside, so the open bottom of the crown never shows through
+const inside = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 1, side: THREE.DoubleSide }));
+inside.rotation.x = -Math.PI / 2; inside.scale.set(SX * 0.995, SZ * 0.995, 1); inside.position.y = 0.002; cap.add(inside);
+cap.rotation.x = 0.08;
+scene.add(cap);
+
+// Shadow catcher
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: 0.45 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.42; floor.receiveShadow = true; scene.add(floor);
+
+/* ---------- light: soft key, yellow-green rim like the background ---------- */
+scene.add(new THREE.HemisphereLight(0xf4f1c6, 0x23230a, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = key.shadow.camera.bottom = -3; key.shadow.camera.right = key.shadow.camera.top = 3; key.shadow.radius = 8; scene.add(key);
+const rim = new THREE.DirectionalLight(0xe6f25a, 2.4); rim.position.set(-4, 2, -4); scene.add(rim);
+
+/* ---------- views ---------- */
+const VIEWS = { front: [0.6, 1.1, 6.4], side: [6.2, 0.9, 1.2], back: [-0.5, 1.3, -6.0], top: [0.2, 6.2, 1.6] };
+let tween = null;
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('on', x === b));
+  controls.autoRotate = false;
+  tween = { from: camera.position.clone(), to: new THREE.Vector3(...VIEWS[b.dataset.view]), t: 0 };
+}));
+controls.addEventListener('start', () => { controls.autoRotate = false; tween = null; document.getElementById('hint').style.opacity = 0; });
+
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.position.z *= 1; camera.fov = w < 700 ? 46 : 30; controls.target.y = w < 700 ? -0.45 : 0.25; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+document.fonts.ready.then(() => { frontText.needsUpdate = true; backText.needsUpdate = true; });
+document.getElementById('loading').remove();
+renderer.setAnimationLoop(() => {
+  if (tween) { tween.t = Math.min(1, tween.t + 0.03); const e = 1 - (1 - tween.t) ** 3; camera.position.lerpVectors(tween.from, tween.to, e); if (tween.t === 1) tween = null; }
+  controls.update(); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

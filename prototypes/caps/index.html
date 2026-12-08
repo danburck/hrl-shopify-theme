@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cap page prototypes · HRL</title>
+<link rel="stylesheet" href="assets/proto.css">
+<style>
+  main { max-width: 1180px; margin: 0 auto; padding: 120px 28px 80px; }
+  h1 { font: 700 clamp(40px, 6vw, 72px)/1 var(--title); text-transform: uppercase; margin: 0 0 14px; }
+  .intro { font-size: 21px; color: #f4f1c6; max-width: 640px; margin: 0 0 48px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+  a.card { display: block; text-decoration: none; border: 1px solid rgba(255,251,41,.25); border-radius: 12px; overflow: hidden; transition: border-color .2s, transform .2s; }
+  a.card:hover { border-color: var(--yellow); transform: translateY(-3px); }
+  .thumb { aspect-ratio: 4/3; display: grid; place-items: center; background: #1a1a12 url(assets/green-haze.webp) center/cover; }
+  .thumb img { width: 62%; filter: drop-shadow(0 20px 30px rgba(0,0,0,.5)); }
+  .thumb.dark { background: #0c0c0a; }
+  .body { padding: 20px 22px 24px; }
+  .body b { font: 700 12px var(--title); letter-spacing: .14em; text-transform: uppercase; }
+  .body h2 { font: 700 24px var(--title); text-transform: uppercase; margin: 6px 0 8px; }
+  .body p { margin: 0; color: #f4f1c6; font-size: 17px; }
+</style>
+</head>
+<body>
+<header class="p-header"><img src="assets/HRL_logo.svg" alt="HRL"></header>
+<main>
+  <h1>Cap page prototypes</h1>
+  <p class="intro">Three ways to show the SEEKER cap. Open each on your laptop and on your phone. Buy now goes to the test checkout.</p>
+  <div class="grid">
+    <a class="card" href="a-object/"><div class="thumb"><img src="assets/cap-photo.webp" alt=""></div><div class="body"><b>A</b><h2>The object</h2><p>Your photo on the green haze. The cap tilts with your mouse, or with your phone as you move it. Tap the dots for details.</p></div></a>
+    <a class="card" href="b-3d/"><div class="thumb dark"><img src="assets/cap-side.webp" alt=""></div><div class="body"><b>B</b><h2>Real 3D</h2><p>A 3D cap built in code. Drag to spin it all the way round, zoom in, jump to front, side, back or top.</p></div></a>
+    <a class="card" href="c-scroll/"><div class="thumb dark"><img src="assets/cap-back.webp" alt=""></div><div class="body"><b>C</b><h2>Why rush?</h2><p>A scroll story. “why rush?” first, then the cap turns through front, side, back and detail, ending on the buy block.</p></div></a>
+  </div>
+</main>
+</body>
+</html>

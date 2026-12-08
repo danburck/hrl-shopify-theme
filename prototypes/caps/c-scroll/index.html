@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prototype C · why rush?</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<style>
+  body { background: #0c0c0a; }
+  .story { position: relative; height: 420vh; }
+  .sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+  .bg { position: absolute; inset: -5%; background: url(../assets/green-haze.webp) center/cover; opacity: 0; transform: scale(1.1); transition: none; }
+  .huge { position: absolute; font: 700 clamp(80px, 19vw, 300px)/.85 var(--title); text-transform: uppercase; letter-spacing: -.02em; color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255,251,41,.6); white-space: nowrap; will-change: transform; }
+  .why { font-family: var(--body); text-transform: none; font-style: italic; font-weight: 400; color: var(--yellow); -webkit-text-stroke: 0; font-size: clamp(64px, 14vw, 220px); }
+  .frames { position: relative; width: min(62vw, 560px); aspect-ratio: 1; }
+  .frames img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; filter: drop-shadow(0 40px 50px rgba(0,0,0,.55)); }
+  .frames img.photo { inset: 8%; width: 84%; height: 84%; }
+  .lines { position: absolute; left: 6vw; bottom: 14vh; max-width: 360px; font-size: 22px; line-height: 1.35; color: #f4f1c6; }
+  .lines p { margin: 0; position: absolute; bottom: 0; width: 360px; max-width: calc(100vw - 48px); opacity: 0; transform: translateY(20px); transition: opacity .5s, transform .5s; }
+  .lines p.on { opacity: 1; transform: none; }
+  .lines b { font: 700 12px var(--title); letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); display: block; margin-bottom: 8px; }
+  .progress { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
+  .progress i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,251,41,.3); transition: background .3s, transform .3s; }
+  .progress i.on { background: var(--yellow); transform: scale(1.5); }
+  .buy { min-height: 100svh; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 6vw; padding: 120px 6vw 100px; background: var(--ink); }
+  .buy .shot { aspect-ratio: 1; border-radius: 12px; background: url(../assets/green-haze.webp) center/cover; display: grid; place-items: center; }
+  .buy .shot img { width: 78%; filter: drop-shadow(0 30px 40px rgba(0,0,0,.5)); }
+  .buy h2 { font-size: clamp(48px, 6vw, 84px); }
+  .buy p { font-size: 20px; color: #f4f1c6; max-width: 460px; }
+  .buy dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; margin: 26px 0 32px; font-size: 17px; }
+  .buy dt { font: 700 12px var(--title); letter-spacing: .12em; text-transform: uppercase; padding-top: 4px; }
+  .buy dd { margin: 0; color: #f4f1c6; }
+  .row { display: flex; align-items: center; gap: 22px; }
+  .scrollhint { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); font: 700 12px var(--title); letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+  @media (max-width: 800px) { .buy { grid-template-columns: 1fr; } .frames { width: 84vw; } .lines { left: 24px; right: 24px; bottom: 16vh; font-size: 19px; } .progress { right: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .lines p { transition: none; } }
+</style>
+</head>
+<body>
+<header class="p-header"><a href="../"><img src="../assets/HRL_logo.svg" alt="HRL"></a><nav><a href="#">Journal Club</a><a href="#buy">Caps</a></nav></header>
+<section class="story" id="story">
+  <div class="sticky">
+    <div class="bg" id="bg"></div>
+    <div class="huge why" id="why">why rush?</div>
+    <div class="huge" id="word">Seeker</div>
+    <div class="frames" id="frames">
+      <img src="../assets/cap-front.webp" alt="SEEKER cap, front">
+      <img src="../assets/cap-side.webp" alt="SEEKER cap, side">
+      <img src="../assets/cap-back.webp" alt="SEEKER cap, back with why rush? embroidery">
+      <img src="../assets/cap-detail.webp" alt="Embroidery detail">
+      <img class="photo" src="../assets/cap-photo.webp" alt="SEEKER cap, photo">
+    </div>
+    <div class="lines" id="lines">
+      <p><b>01 · Front</b>HYPER REAL LOVE, embroidered in white on black canvas.</p>
+      <p><b>02 · Side</b>Six panels, unstructured. Made to be worn every day, for years.</p>
+      <p><b>03 · Back</b>“why rush?” A question for the people walking behind you.</p>
+      <p><b>04 · Detail</b>100% organic cotton, made in Portugal. Raised stitching you can feel.</p>
+      <p><b>05 · Yours</b>For the slow walk, the long talk, the journal on the café table.</p>
+    </div>
+    <div class="progress" id="progress"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="scrollhint" id="hint">Scroll</div>
+  </div>
+</section>
+<section class="buy" id="buy">
+  <div class="shot"><img src="../assets/cap-photo.webp" alt="SEEKER cap"></div>
+  <div>
+    <h2 class="p-title">Seeker</h2>
+    <p>The Journal Club cap. Black organic cotton, white embroidery, “why rush?” on the back.</p>
+    <dl><dt>Material</dt><dd>100% organic cotton, made in Portugal</dd><dt>Fit</dt><dd>6-panel, unstructured, adjustable strap</dd><dt>Shipping</dt><dd>Ships within 2–5 business days, or pick it up at a Journal Club</dd></dl>
+    <div class="row"><span class="p-price">€65,00</span><a class="p-buy" href="/checkout?product=seeker">Buy now</a></div>
+  </div>
+</section>
+<div class="p-tag">Prototype C · a scroll story, “why rush?” <a href="../">all prototypes</a></div>
+<script>
+const story = document.getElementById('story'), frames = [...document.querySelectorAll('#frames img')], lines = [...document.querySelectorAll('#lines p')],
+  dots = [...document.querySelectorAll('#progress i')], why = document.getElementById('why'), word = document.getElementById('word'), bg = document.getElementById('bg'),
+  hint = document.getElementById('hint'), fr = document.getElementById('frames');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function tick() {
+  const r = story.getBoundingClientRect(), total = story.offsetHeight - innerHeight, p = clamp(-r.top / total);
+  // intro: "why rush?" fills the screen, then slides away as the cap arrives
+  const intro = clamp(p / 0.12);
+  why.style.opacity = 1 - intro; why.style.transform = `translateY(${-intro * 30}vh) scale(${1 + intro * 0.2})`;
+  word.style.opacity = clamp((p - 0.08) / 0.08) * 0.9; word.style.transform = `translateX(${(0.5 - p) * 60}vw)`;
+  bg.style.opacity = clamp((p - 0.62) / 0.15); bg.style.transform = `scale(${1.1 - clamp((p - 0.62) / 0.38) * 0.1})`;
+  hint.style.opacity = 0.7 * (1 - clamp(p / 0.04));
+  // five steps, cross-fading frames
+  const s = clamp((p - 0.1) / 0.9) * 5, i = Math.min(4, Math.floor(s)), local = s - i;
+  frames.forEach((f, k) => { let o = k === i ? 1 : 0; if (k === i && local > 0.8 && k < 4) o = 1 - (local - 0.8) / 0.2; if (k === i + 1 && local > 0.8) o = (local - 0.8) / 0.2;
+    f.style.opacity = p < 0.06 ? 0 : o; });
+  fr.style.transform = `translateY(${(1 - clamp((p - 0.04) / 0.08)) * 40}vh) rotate(${(local - 0.5) * -4}deg)`;
+  lines.forEach((l, k) => l.classList.toggle('on', p > 0.1 && k === i));
+  dots.forEach((d, k) => d.classList.toggle('on', p > 0.1 && k === i));
+}
+addEventListener('scroll', () => requestAnimationFrame(tick), { passive: true }); addEventListener('resize', tick); tick();
+</script>
+</body>
+</html>
