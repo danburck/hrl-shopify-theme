@@ -38,7 +38,9 @@
     variables: {
       fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif',
       fontSizeBase: '14px',
-      colorPrimary: '#101010',
+      // Yellow like the links on the old Shopify checkout. It also colours Link's
+      // "Secure, fast checkout with Link" line, which was black on black before
+      colorPrimary: '#fffb29',
       colorBackground: '#ffffff',
       colorText: '#101010',
       colorTextSecondary: '#6b6b6b',
@@ -59,6 +61,8 @@
       '.Tab--selected': { border: '2px solid #fffb29', backgroundColor: '#fafaf2', boxShadow: 'none' },
       '.Tab--selected:focus': { boxShadow: '0 0 0 1px #fffb29' },
       '.TabLabel': { fontWeight: '600' },
+      '.TabLabel--selected': { color: '#101010' },
+      '.TabIcon--selected': { fill: '#101010' },
       '.Block': { backgroundColor: '#ffffff', border: '1px solid #dedede' },
       '.CheckboxLabel': { color: '#ffffff' },
       '.CheckboxInput': { borderColor: '#ffffff' },
