@@ -1,9 +1,0 @@
-{
-  "sections": {
-    "main": {
-      "type": "page-spaces",
-      "settings": {}
-    }
-  },
-  "order": ["main"]
-}

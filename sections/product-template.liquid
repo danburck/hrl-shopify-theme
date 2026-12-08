@@ -73,46 +73,11 @@
   {%- comment -%}───────────── RIGHT — Variant + CTA ─────────────{%- endcomment -%}
   <div class="product-page__selection">
 
-    {%- form 'product', product, id: 'product-form', data-product-form: '' -%}
-      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" data-variant-id>
-
-      {%- comment -%} Variant select dropdown {%- endcomment -%}
-      {%- unless product.has_only_default_variant -%}
-        {%- for option in product.options_with_values -%}
-          <div class="product-page__variant-wrap">
-            <select
-              class="product-page__variant-select"
-              name="{{ option.name }}"
-              id="option-{{ option.name | downcase }}"
-              aria-label="{{ option.name }}"
-            >
-              {%- for value in option.values -%}
-                <option
-                  value="{{ value }}"
-                  {%- if option.selected_value == value %} selected{%- endif -%}
-                >{{ value }}</option>
-              {%- endfor -%}
-            </select>
-            <span class="product-page__select-chevron" aria-hidden="true">›</span>
-          </div>
-        {%- endfor -%}
-      {%- endunless -%}
-
-      {%- comment -%} Add to Cart {%- endcomment -%}
-      <button
-        type="submit"
-        name="add"
-        class="product-page__cta"
-        {%- if product.selected_or_first_available_variant.available == false -%}disabled{%- endif -%}
-      >
-        {%- if product.selected_or_first_available_variant.available -%}
-          Add to Cart
-        {%- else -%}
-          Sold Out
-        {%- endif -%}
-      </button>
-
-    {%- endform -%}
+    {%- if product.payment_link != blank and product.available -%}
+      <a href="{{ product.payment_link }}" class="product-page__cta" id="product-buy" data-product-buy>Buy Now</a>
+    {%- else -%}
+      <button type="button" class="product-page__cta" disabled>Sold Out</button>
+    {%- endif -%}
 
   </div>
 

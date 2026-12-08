@@ -4,3 +4,7 @@ node_modules/
 npm-debug.log*
 .env
 .shopify/
+dist/
+
+# Shopify admin screenshots contain customer data: keep them out of this public repo
+shopify-archive/

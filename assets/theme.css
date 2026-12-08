@@ -1243,6 +1243,15 @@ ul, ol {
   color: var(--color-yellow);
 }
 
+/* Buy Now is a link to Stripe Checkout, so make it look like the button */
+a.product-page__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
 .product-page__cta:disabled {
   opacity: 0.35;
   cursor: default;

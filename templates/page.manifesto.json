@@ -1,9 +1,0 @@
-{
-  "sections": {
-    "main": {
-      "type": "page-manifesto",
-      "settings": {}
-    }
-  },
-  "order": ["main"]
-}

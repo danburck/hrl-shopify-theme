@@ -1,0 +1,35 @@
+# Old Shopify URLs -> new clean URLs (301, so links in Instagram, Kit emails,
+# QR codes and search results keep working)
+
+/pages/schedule            /schedule             301
+/pages/pickup              /pickup               301
+/pages/caps                /caps                 301
+/pages/manifesto           /manifesto            301
+/pages/journal-club        /journal-club         301
+/pages/faq                 /faq                  301
+/pages/contact             /contact              301
+/pages/careers             /careers              301
+/pages/materials           /materials            301
+/pages/founding            /founding             301
+/pages/welcome             /welcome              301
+/pages/legal-notice        /legal-notice         301
+/pages/privacy-policy      /privacy-policy       301
+/pages/refund-policy       /refund-policy        301
+/pages/shipping-policy     /shipping-policy      301
+/pages/terms-of-service    /terms-of-service     301
+/pages/cancellation-rights /cancellation-rights  301
+/pages/*                   /                     301
+
+/products/seeker           /seeker               301
+/products/*                /caps                 301
+/collections/*             /caps                 301
+/collections               /caps                 301
+/cart                      /seeker               301
+/cart/*                    /seeker               301
+/checkout                  /seeker               301
+
+/policies/privacy-policy   /privacy-policy       301
+/policies/refund-policy    /refund-policy        301
+/policies/shipping-policy  /shipping-policy      301
+/policies/terms-of-service /terms-of-service     301
+/policies/*                /legal-notice         301

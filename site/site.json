@@ -1,0 +1,44 @@
+{
+  "shop": {
+    "name": "Hyper Real Love",
+    "email": "info@hyperreallove.com",
+    "url": "https://hyperreallove.com"
+  },
+  "pages": [
+    { "path": "/",                    "section": "page-manifesto",           "template": "index", "title": "" },
+    { "path": "/manifesto",           "section": "page-manifesto",           "title": "Manifesto" },
+    { "path": "/journal-club",        "section": "page-journal-club",        "title": "Journal Club" },
+    { "path": "/schedule",            "section": "page-spaces",              "title": "Schedule",            "suffix": "spaces" },
+    { "path": "/pickup",              "section": "page-the-drop",            "title": "Pickup",              "suffix": "the-drop" },
+    { "path": "/caps",                "section": "main-collection",          "title": "Caps" },
+    { "path": "/faq",                 "section": "page-faq",                 "title": "FAQ" },
+    { "path": "/contact",             "section": "page-contact",             "title": "Contact" },
+    { "path": "/careers",             "section": "page-careers",             "title": "Careers" },
+    { "path": "/materials",           "section": "page-materials",           "title": "Materials" },
+    { "path": "/founding",            "section": "founding",                 "title": "Founding" },
+    { "path": "/welcome",             "section": "page-welcome",             "title": "Welcome" },
+    { "path": "/legal-notice",        "section": "page-legal-notice",        "title": "Legal Notice" },
+    { "path": "/privacy-policy",      "section": "page-privacy-policy",      "title": "Privacy Policy" },
+    { "path": "/refund-policy",       "section": "page-refund-policy",       "title": "Refund Policy" },
+    { "path": "/shipping-policy",     "section": "page-shipping-policy",     "title": "Shipping Policy" },
+    { "path": "/terms-of-service",    "section": "page-terms-of-service",    "title": "Terms of Service" },
+    { "path": "/cancellation-rights", "section": "page-cancellation-rights", "title": "Cancellation Rights" }
+  ],
+  "products": [
+    {
+      "handle": "seeker",
+      "path": "/seeker",
+      "title": "SEEKER",
+      "price": 6500,
+      "available": true,
+      "payment_link": "",
+      "description": "<p>Limited pre-order. Ships in 2–5 business days, or free pickup at the next HRL Journal Club.</p>\n<p>&nbsp;</p>\n<p>100% organic cotton canvas (380 GSM)</p>\n<p>White embroidery on crown and back</p>\n<p>Made in Portugal</p>\n<p>Designed in Berlin</p>",
+      "images": [
+        { "src": "cap-front.webp",  "alt": "SEEKER", "width": 1132, "height": 1188 },
+        { "src": "cap-side.webp",   "alt": "SEEKER", "width": 1132, "height": 651 },
+        { "src": "cap-back.webp",   "alt": "SEEKER", "width": 1132, "height": 954 },
+        { "src": "cap-detail.webp", "alt": "SEEKER", "width": 1132, "height": 789 }
+      ]
+    }
+  ]
+}

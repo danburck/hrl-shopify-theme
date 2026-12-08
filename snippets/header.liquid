@@ -18,7 +18,7 @@
 
     <!-- ── CENTER : Yellow Blurb (desktop only — clickable/alive) ── -->
     <a
-      href="/pages/manifesto"
+      href="/manifesto"
       class="site-header__blurb"
       aria-label="Manifesto"
     >
@@ -57,28 +57,12 @@
       </svg>
     </button>
 
-    <!-- ── DESKTOP RIGHT : nav links + cart ── -->
+    <!-- ── DESKTOP RIGHT : nav links ── -->
     <nav class="site-header__nav" aria-label="Main navigation">
-      <a href="/pages/journal-club" class="nav-link">Journal Club</a>
-      <a href="/pages/schedule" class="nav-link">Schedule</a>
-      <a href="/pages/caps" class="nav-link">Caps</a>
-      <button
-        class="nav-link cart-toggle"
-        data-cart-toggle
-        aria-label="Open cart"
-        aria-controls="cart-drawer"
-        aria-expanded="false"
-        style="{% if cart.item_count == 0 %}display:none{% endif %}"
-      >Cart <span data-cart-count>({{ cart.item_count }})</span></button>
+      <a href="/journal-club" class="nav-link">Journal Club</a>
+      <a href="/schedule" class="nav-link">Schedule</a>
+      <a href="/caps" class="nav-link">Caps</a>
     </nav>
-
-    <!-- ── MOBILE RIGHT : cart count only, e.g. "(1)" ── -->
-    <button
-      id="mobile-cart-toggle"
-      class="site-header__mobile-cart nav-link"
-      aria-label="Open cart"
-      style="{% if cart.item_count == 0 %}display:none{% endif %}"
-    ><span data-cart-count>({{ cart.item_count }})</span></button>
 
   </div>
 </header>

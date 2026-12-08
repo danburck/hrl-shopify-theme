@@ -1,9 +1,0 @@
-{
-  "sections": {
-    "main": {
-      "type": "page-journal-club",
-      "settings": {}
-    }
-  },
-  "order": ["main"]
-}
