@@ -37,6 +37,32 @@ const SHIP_RATES = [
 ];
 const PICKUP_RATES = [rate('pickup', 'Pickup at the next HRL Journal Club or HQ Kreuzberg', 0)];
 
+/* Invoice numbers like HRL7K2QP-0001: every buyer gets their own HRL prefix, so a number
+ * says nothing about how many orders there have been. Needs "Invoice numbering: per customer"
+ * in the Stripe dashboard (Settings → Billing → Invoices).
+ * A browser keeps its unused customer (sessionStorage) so reloads don't create new ones. */
+const PREFIX_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const randomPrefix = () => 'HRL' + Array.from({ length: 5 }, () => PREFIX_CHARS[Math.floor(Math.random() * PREFIX_CHARS.length)]).join('');
+
+async function checkoutCustomer(stripe, id) {
+  if (typeof id === 'string' && /^cus_[A-Za-z0-9]+$/.test(id)) {
+    try {
+      const c = await stripe.customers.retrieve(id);
+      // Reuse only our own, still unused customers
+      if (!c.deleted && !c.email && c.metadata && c.metadata.source === 'hrl-checkout') return c.id;
+    } catch { /* unknown id: make a new one */ }
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const c = await stripe.customers.create({ invoice_prefix: randomPrefix(), metadata: { source: 'hrl-checkout' } });
+      return c.id;
+    } catch (err) {
+      if (!/prefix/i.test(err.message)) throw err; // prefix taken: try another
+    }
+  }
+  throw new Error('Could not create a customer');
+}
+
 export default async (req) => {
   if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 });
 
@@ -55,7 +81,10 @@ export default async (req) => {
   const stripe = new Stripe(key);
 
   try {
+    const customer = await checkoutCustomer(stripe, body.customer);
     const session = await stripe.checkout.sessions.create({
+      customer,
+      customer_update: { name: 'auto', address: 'auto', shipping: 'auto' },
       ui_mode: 'elements',
       mode: 'payment',
       line_items: [{
@@ -70,7 +99,6 @@ export default async (req) => {
       ...(pickup ? {} : { shipping_address_collection: { allowed_countries: EU_COUNTRIES } }),
       shipping_options: pickup ? PICKUP_RATES : SHIP_RATES,
       billing_address_collection: pickup ? 'required' : 'auto',
-      customer_creation: 'always',
       invoice_creation: {
         enabled: true,
         invoice_data: {
@@ -81,7 +109,7 @@ export default async (req) => {
       metadata: { handle, delivery: pickup ? 'pickup' : 'ship' },
       return_url: `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     });
-    return Response.json({ clientSecret: session.client_secret, publishableKey });
+    return Response.json({ clientSecret: session.client_secret, publishableKey, customer });
   } catch (err) {
     console.error('Stripe checkout failed:', err.message);
     return Response.json({ error: 'Checkout is unavailable right now. Please try again, or write to info@hyperreallove.com.' }, { status: 502 });

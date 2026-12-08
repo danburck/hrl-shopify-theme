@@ -174,8 +174,12 @@
     const sessionPromise = (first && window.HRL_SESSION) ? window.HRL_SESSION : fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ product: PRODUCT, delivery }),
-    }).then((r) => r.json().then((d) => { if (!r.ok) throw new Error(d.error); return d; }));
+      body: JSON.stringify({ product: PRODUCT, delivery, customer: sessionStorage.getItem('hrl_customer') }),
+    }).then((r) => r.json().then((d) => {
+      if (!r.ok) throw new Error(d.error);
+      if (d.customer) sessionStorage.setItem('hrl_customer', d.customer);
+      return d;
+    }));
     first = false;
 
     const fail = (err) => {

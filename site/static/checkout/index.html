@@ -16,8 +16,12 @@
     window.HRL_SESSION = fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ product: 'seeker', delivery: 'ship' })
-    }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); });
+      body: JSON.stringify({ product: 'seeker', delivery: 'ship', customer: sessionStorage.getItem('hrl_customer') })
+    }).then(function (r) { return r.json().then(function (d) {
+      if (!r.ok) throw new Error(d.error);
+      if (d.customer) sessionStorage.setItem('hrl_customer', d.customer);
+      return d;
+    }); });
   </script>
   <script src="https://js.stripe.com/endive/stripe.js" async></script>
   <script src="/assets/checkout.js" defer></script>
