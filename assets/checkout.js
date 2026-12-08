@@ -1,0 +1,307 @@
+/* ============================================================
+   HRL checkout — our own page on Stripe Checkout (ui_mode "elements").
+   Layout and look follow the old Shopify checkout.
+   ============================================================ */
+'use strict';
+
+(function () {
+  const PRODUCT = 'seeker';
+  const FREE_SHIPPING_FROM = 10000; // cents: free shipping on orders over €100
+  const KIT_FORM = 'https://app.kit.com/forms/9524089/subscriptions';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const form = $('#checkout-form');
+  const payBtn = $('#pay');
+  const errorBox = $('#checkout-error');
+  const emailInput = $('#email');
+
+  let delivery = 'ship';
+  let checkout = null;   // Stripe Checkout Elements SDK
+  let actions = null;    // loaded actions
+  let session = null;    // latest session snapshot
+  let busy = false;
+
+  /* Same look as the old Shopify checkout: white fields on black, yellow accents */
+  const appearance = {
+    theme: 'stripe',
+    variables: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif',
+      fontSizeBase: '15px',
+      colorPrimary: '#101010',
+      colorBackground: '#ffffff',
+      colorText: '#101010',
+      colorTextSecondary: '#6b6b6b',
+      colorTextPlaceholder: '#707070',
+      colorDanger: '#ff4d4f',
+      borderRadius: '8px',
+      spacingUnit: '4px',
+      focusBoxShadow: '0 0 0 2px #fffb29',
+      focusOutline: 'none',
+    },
+    rules: {
+      '.Input': { border: '1px solid #ffffff', boxShadow: 'none', padding: '14px 12px' },
+      '.Input:focus': { border: '1px solid #fffb29', boxShadow: '0 0 0 1px #fffb29' },
+      '.Label': { color: '#ffffff', fontWeight: '400' },
+      '.Tab': { border: '1px solid #ffffff', boxShadow: 'none', padding: '12px 14px' },
+      '.Tab--selected': { border: '2px solid #fffb29', backgroundColor: '#fafaf2', boxShadow: 'none' },
+      '.Tab--selected:focus': { boxShadow: '0 0 0 1px #fffb29' },
+      '.TabLabel': { fontWeight: '600' },
+      '.Block': { backgroundColor: '#ffffff', border: '1px solid #ffffff' },
+      '.CheckboxLabel': { color: '#ffffff' },
+      '.CheckboxInput': { borderColor: '#ffffff' },
+      '.CheckboxInput--checked': { backgroundColor: '#fffb29', borderColor: '#fffb29' },
+      '.Text': { color: '#ffffff' },
+      '.TermsText': { color: '#bdbdbd' },
+      '.Error': { color: '#ff4d4f' },
+      '.AccordionItem': { border: '1px solid #ffffff', boxShadow: 'none' },
+    },
+  };
+
+  function showError(msg) {
+    errorBox.textContent = msg || '';
+    errorBox.hidden = !msg;
+  }
+
+  function setBusy(on) {
+    busy = on;
+    payBtn.disabled = on || !checkout;
+    payBtn.textContent = on ? 'Processing…' : 'Pay now';
+  }
+
+  /* ---------------- Summary (right column) ---------------- */
+  function renderSummary(s) {
+    if (!s) return;
+    const item = s.lineItems[0];
+    if (item) {
+      $$('[data-qty]').forEach((el) => { el.textContent = item.quantity; });
+      $('[data-line]').textContent = item.subtotal.amount;
+    }
+    $('[data-subtotal]').textContent = s.total.subtotal.amount;
+    const shipEl = $('[data-shipping]');
+    if (s.shipping && s.shipping.shippingOption) {
+      shipEl.textContent = s.shipping.shippingOption.minorUnitsAmount === 0 ? 'Free' : s.shipping.shippingOption.amount;
+      shipEl.classList.remove('co-muted');
+    } else {
+      shipEl.textContent = delivery === 'pickup' ? 'Free' : 'Enter shipping address';
+      shipEl.classList.toggle('co-muted', delivery !== 'pickup');
+    }
+    $$('[data-total]').forEach((el) => { el.textContent = s.total.total.amount; });
+  }
+
+  /* ---------------- Shipping methods ---------------- */
+  /* Show only the rate that fits the country and order total, like Shopify did */
+  function matchingRates(s) {
+    const country = s.shippingAddress && s.shippingAddress.address && s.shippingAddress.address.country;
+    if (!country) return [];
+    const domestic = country === 'DE';
+    const free = s.total.subtotal.minorUnitsAmount >= FREE_SHIPPING_FROM;
+    return s.shippingOptions.filter((o) => {
+      const name = o.displayName || '';
+      const intl = /International/i.test(name);
+      const isFree = /free over/i.test(name);
+      return intl !== domestic && isFree === free;
+    });
+  }
+
+  function estimate(o) {
+    const e = o.deliveryEstimate;
+    if (!e || !e.minimum || !e.maximum) return '';
+    return `${e.minimum.value}–${e.maximum.value} business days`;
+  }
+
+  let choosing = false;
+  async function syncShipping(s) {
+    if (delivery !== 'ship' || !actions) return;
+    const box = $('#shipping-methods');
+    const rates = matchingRates(s);
+    if (!rates.length) {
+      box.innerHTML = '<p class="co-methods__empty">Enter your shipping address to view available shipping methods.</p>';
+      return;
+    }
+    const current = s.shipping && s.shipping.shippingOption && s.shipping.shippingOption.id;
+    box.innerHTML = '';
+    rates.forEach((o) => {
+      const label = document.createElement('label');
+      label.className = 'co-method';
+      label.innerHTML = '<input type="radio" name="shipping-method"><span class="co-method__name"></span><span class="co-method__price"></span>';
+      const input = $('input', label);
+      input.value = o.id;
+      input.checked = o.id === current;
+      const nameEl = $('.co-method__name', label);
+      nameEl.textContent = o.displayName;
+      const est = estimate(o);
+      if (est) { const small = document.createElement('small'); small.textContent = est; nameEl.appendChild(small); }
+      $('.co-method__price', label).textContent = o.minorUnitsAmount === 0 ? 'Free' : o.amount;
+      input.addEventListener('change', () => chooseRate(o.id));
+      box.appendChild(label);
+    });
+    if (!rates.some((o) => o.id === current) && !choosing) await chooseRate(rates[0].id);
+  }
+
+  async function chooseRate(id) {
+    choosing = true;
+    const res = await actions.updateShippingOption(id);
+    choosing = false;
+    if (res.type === 'error') showError(res.error.message);
+  }
+
+  /* ---------------- Stripe setup ---------------- */
+  async function start() {
+    showError('');
+    setBusy(true);
+    payBtn.disabled = true;
+
+    let data;
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product: PRODUCT, delivery }),
+      });
+      data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Checkout is unavailable right now.');
+    } catch (err) {
+      setBusy(false);
+      payBtn.disabled = true;
+      showError(err.message || 'Checkout is unavailable right now.');
+      return;
+    }
+
+    const stripe = Stripe(data.publishableKey);
+    checkout = stripe.initCheckoutElementsSdk({
+      clientSecret: data.clientSecret,
+      elementsOptions: { appearance, syncAddressCheckbox: delivery === 'ship' ? 'billing' : 'none' },
+    });
+
+    checkout.on('change', (s) => {
+      session = s;
+      renderSummary(s);
+      syncShipping(s);
+    });
+
+    const loaded = await checkout.loadActions();
+    if (loaded.type === 'error') {
+      setBusy(false);
+      payBtn.disabled = true;
+      showError(loaded.error.message);
+      return;
+    }
+    actions = loaded.actions;
+    session = actions.getSession();
+    renderSummary(session);
+
+    if (delivery === 'ship') {
+      checkout.createShippingAddressElement({ display: { name: 'split' }, fields: { phone: 'always' } }).mount('#shipping-address');
+    } else {
+      checkout.createBillingAddressElement({ display: { name: 'split' } }).mount('#billing-address');
+    }
+    checkout.createPaymentElement({ layout: 'tabs' }).mount('#payment-element');
+
+    const express = checkout.createExpressCheckoutElement({
+      buttonHeight: 48,
+      buttonTheme: { applePay: 'white', googlePay: 'white', paypal: 'gold' },
+      buttonType: { applePay: 'plain', googlePay: 'plain' },
+      layout: { maxColumns: 3, maxRows: 1, overflow: 'auto' },
+    });
+    express.on('ready', (e) => {
+      const any = e.availablePaymentMethods && Object.values(e.availablePaymentMethods).some(Boolean);
+      $('.co-express').hidden = !any;
+    });
+    express.on('confirm', async (event) => {
+      const res = await actions.confirm({ expressCheckoutConfirmEvent: event });
+      if (res.type === 'error') showError(res.error.message);
+    });
+    express.mount('#express-checkout');
+
+    if (emailInput.value) await actions.updateEmail(emailInput.value);
+    setBusy(false);
+  }
+
+  /* Re-create the session when switching between Ship and Pickup */
+  function teardown() {
+    if (!checkout) return;
+    ['getPaymentElement', 'getShippingAddressElement', 'getBillingAddressElement', 'getExpressCheckoutElement'].forEach((fn) => {
+      const el = checkout[fn] && checkout[fn]();
+      if (el) el.destroy();
+    });
+    checkout = null;
+    actions = null;
+  }
+
+  $$('.co-toggle [data-delivery]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.delivery;
+      if (next === delivery || busy) return;
+      delivery = next;
+      $$('.co-toggle [data-delivery]').forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
+      $$('[data-show]').forEach((el) => { el.hidden = el.dataset.show !== delivery; });
+      $('#shipping-methods').innerHTML = '<p class="co-methods__empty">Enter your shipping address to view available shipping methods.</p>';
+      teardown();
+      start();
+    });
+  });
+
+  /* Quantity stepper in the summary */
+  $$('[data-step]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!actions || !session) return;
+      const item = session.lineItems[0];
+      const qty = Math.min(5, Math.max(1, item.quantity + Number(btn.dataset.step)));
+      if (qty === item.quantity) return;
+      const res = await actions.updateLineItemQuantity({ lineItem: item.id, quantity: qty });
+      if (res.type === 'error') showError(res.error.message);
+    });
+  });
+
+  emailInput.addEventListener('change', async () => {
+    if (!actions || !emailInput.value) return;
+    const res = await actions.updateEmail(emailInput.value);
+    if (res.type === 'error') showError(res.error.message);
+    else showError('');
+  });
+
+  /* Newsletter opt-in goes to Kit, like the signup form in the footer */
+  function subscribeToKit(email) {
+    const body = new FormData();
+    body.set('email_address', email);
+    return Promise.race([
+      fetch(KIT_FORM, { method: 'POST', body, mode: 'no-cors' }).catch(() => {}),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!actions || busy) return;
+    showError('');
+    const email = emailInput.value.trim();
+    if (!email || !emailInput.checkValidity()) {
+      showError('Enter a valid email address.');
+      emailInput.focus();
+      return;
+    }
+    setBusy(true);
+    const emailRes = await actions.updateEmail(email);
+    if (emailRes.type === 'error') { setBusy(false); showError(emailRes.error.message); return; }
+    if ($('#newsletter').checked) await subscribeToKit(email);
+
+    const res = await actions.confirm();
+    if (res.type === 'error') {
+      setBusy(false);
+      showError(res.error.message);
+    }
+    /* on success Stripe redirects to /thank-you */
+  });
+
+  /* Mobile summary toggle */
+  const toggle = $('.co-summary-toggle');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('co-summary-open', open);
+  });
+
+  start();
+})();

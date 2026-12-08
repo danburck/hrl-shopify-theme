@@ -7,7 +7,6 @@
     "preview": "npm run build && npx --yes serve dist -l 3000"
   },
   "dependencies": {
-    "@resvg/resvg-js": "^2.6.2",
     "liquidjs": "^10.0.0",
     "stripe": "^23.3.0"
   },

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Checkout - Hyper Real Love</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/assets/checkout.css">
+  <script src="https://js.stripe.com/endive/stripe.js"></script>
+  <script src="/assets/checkout.js" defer></script>
+</head>
+<body>
+  <div class="co">
+
+    <!-- Mobile: order summary toggle -->
+    <button type="button" class="co-summary-toggle" aria-expanded="false" aria-controls="co-summary">
+      <span>Order summary <span class="co-chevron" aria-hidden="true">⌄</span></span>
+      <strong data-total>€65.00</strong>
+    </button>
+
+    <main class="co-main">
+      <div class="co-main__inner">
+
+        <header class="co-header">
+          <a href="/" class="co-logo" aria-label="Hyper Real Love — home"><img src="/assets/HRL_logo.svg" alt="HRL" width="108" height="53"></a>
+          <a href="/seeker" class="co-bag" aria-label="Back to the cap">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+          </a>
+        </header>
+
+        <section class="co-express" aria-label="Express checkout" hidden>
+          <p class="co-express__label">Express checkout</p>
+          <div id="express-checkout"></div>
+          <div class="co-or"><span>OR</span></div>
+        </section>
+
+        <form id="checkout-form" novalidate>
+          <section class="co-section">
+            <h2>Contact</h2>
+            <input class="co-input" type="email" id="email" name="email" placeholder="Email" autocomplete="email" required>
+            <label class="co-check"><input type="checkbox" id="newsletter"> <span>Email me with news and offers</span></label>
+          </section>
+
+          <section class="co-section">
+            <h2>Delivery</h2>
+            <div class="co-toggle" role="radiogroup" aria-label="Delivery method">
+              <button type="button" role="radio" aria-checked="true" data-delivery="ship">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9M7.5 5.2l9 4.6"/></svg>
+                Ship
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-delivery="pickup">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                Pickup
+              </button>
+            </div>
+
+            <div data-show="ship">
+              <div id="shipping-address"></div>
+            </div>
+            <div data-show="pickup" hidden>
+              <p class="co-note">Free pickup at the next HRL Journal Club, or from our HQ in Kreuzberg by arrangement. We'll email you the date and place. See the <a href="/schedule">Schedule</a>.</p>
+              <h3 class="co-sub">Billing address</h3>
+              <div id="billing-address"></div>
+            </div>
+          </section>
+
+          <section class="co-section" data-show="ship">
+            <h3 class="co-sub">Shipping method</h3>
+            <div id="shipping-methods" class="co-methods">
+              <p class="co-methods__empty">Enter your shipping address to view available shipping methods.</p>
+            </div>
+          </section>
+
+          <section class="co-section">
+            <h2>Payment</h2>
+            <p class="co-hint">All transactions are secure and encrypted.</p>
+            <div id="payment-element"></div>
+          </section>
+
+          <div id="checkout-error" class="co-error" role="alert" hidden></div>
+
+          <button type="submit" id="pay" class="co-pay" disabled>Pay now</button>
+          <p class="co-legal">By paying you agree to our <a href="/terms-of-service">Terms of Service</a> and confirm you have read the <a href="/cancellation-rights">cancellation rights</a>.</p>
+        </form>
+
+        <footer class="co-footer">
+          <a href="/refund-policy">Refund policy</a>
+          <a href="/shipping-policy">Shipping</a>
+          <a href="/privacy-policy">Privacy policy</a>
+          <a href="/terms-of-service">Terms of service</a>
+          <a href="/legal-notice">Legal notice</a>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="co-summary" id="co-summary" aria-label="Order summary">
+      <div class="co-summary__inner">
+        <div class="co-item">
+          <div class="co-item__img">
+            <img src="/assets/cap-front.webp" alt="SEEKER" width="64" height="64">
+            <span class="co-item__qty" data-qty>1</span>
+          </div>
+          <div class="co-item__name">
+            SEEKER
+            <span class="co-stepper" aria-label="Quantity">
+              <button type="button" data-step="-1" aria-label="One less">−</button>
+              <span data-qty>1</span>
+              <button type="button" data-step="1" aria-label="One more">+</button>
+            </span>
+          </div>
+          <div class="co-item__price" data-line>€65.00</div>
+        </div>
+        <dl class="co-totals">
+          <div><dt>Subtotal</dt><dd data-subtotal>€65.00</dd></div>
+          <div><dt>Shipping</dt><dd data-shipping class="co-muted">Enter shipping address</dd></div>
+          <div class="co-totals__total"><dt>Total</dt><dd><small>EUR</small> <strong data-total>€65.00</strong></dd></div>
+        </dl>
+        <p class="co-muted co-small">No VAT is charged (§ 19 UStG).</p>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

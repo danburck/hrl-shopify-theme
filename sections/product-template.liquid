@@ -74,10 +74,7 @@
   <div class="product-page__selection">
 
     {%- if product.available -%}
-      <form method="post" action="/api/checkout" id="product-form">
-        <input type="hidden" name="product" value="{{ product.handle }}">
-        <button type="submit" class="product-page__cta">Buy Now</button>
-      </form>
+      <a href="/checkout" class="product-page__cta" id="product-buy">Buy Now</a>
     {%- else -%}
       <button type="button" class="product-page__cta" disabled>Sold Out</button>
     {%- endif -%}

@@ -8,7 +8,6 @@
 const fs = require('fs');
 const path = require('path');
 const { Liquid } = require('liquidjs');
-const { Resvg } = require('@resvg/resvg-js');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -91,12 +90,6 @@ function copyDir(src, dest) {
   copyDir(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
   copyDir(path.join(ROOT, 'site', 'static'), DIST);
   fs.copyFileSync(path.join(ROOT, 'assets', 'favicon.ico'), path.join(DIST, 'favicon.ico'));
-  // PNG logo for the Stripe checkout (Stripe does not take SVG)
-  const logoSvg = fs.readFileSync(path.join(ROOT, 'assets', 'HRL_logo.svg'));
-  fs.writeFileSync(
-    path.join(DIST, 'assets', 'HRL_logo.png'),
-    new Resvg(logoSvg, { fitTo: { mode: 'width', value: 680 } }).render().asPng()
-  );
 
   console.log('Building pages:');
   for (const page of site.pages) {
