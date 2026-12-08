@@ -21,6 +21,9 @@
   let checkout = null;   // Stripe Checkout Elements SDK
   let actions = null;    // loaded actions
   let session = null;    // latest session snapshot
+  /* The shipping address as typed (complete) in the address form. The session only gets
+   * the address when the order is confirmed, so the shipping methods go by this. */
+  let shipAddress = null;
   let busy = false;
   let first = true;      // first session comes from the request started in the page head
 
@@ -96,7 +99,7 @@
     $('[data-subtotal]').textContent = s.total.subtotal.amount;
     const shipEl = $('[data-shipping]');
     // Like Shopify: no shipping cost (and a total without it) until there is an address to ship to
-    const hasAddress = delivery === 'pickup' || !!(s.shippingAddress && s.shippingAddress.address && s.shippingAddress.address.line1);
+    const hasAddress = delivery === 'pickup' || !!shipAddress;
     if (hasAddress && s.shipping && s.shipping.shippingOption) {
       shipEl.textContent = s.shipping.shippingOption.minorUnitsAmount === 0 ? 'Free' : s.shipping.shippingOption.amount;
       shipEl.classList.remove('co-muted');
@@ -110,7 +113,7 @@
   /* ---------------- Shipping methods ---------------- */
   /* Show only the rate that fits the country and order total, like Shopify did */
   function matchingRates(s) {
-    const country = s.shippingAddress && s.shippingAddress.address && s.shippingAddress.address.country;
+    const country = shipAddress && shipAddress.address && shipAddress.address.country;
     if (!country) return [];
     const domestic = country === 'DE';
     const free = s.total.subtotal.minorUnitsAmount >= FREE_SHIPPING_FROM;
@@ -202,6 +205,13 @@
       ? checkout.createShippingAddressElement({ display: { name: 'split' } })
       : checkout.createBillingAddressElement({ display: { name: 'split' } });
     addressEl.on('ready', () => $(delivery === 'ship' ? '#shipping-address' : '#billing-address').classList.remove('co-skeleton'));
+    shipAddress = null;
+    if (delivery === 'ship') {
+      addressEl.on('change', (e) => {
+        shipAddress = e.complete ? e.value : null;
+        if (session) { renderSummary(session); syncShipping(session); }
+      });
+    }
     addressEl.mount(delivery === 'ship' ? '#shipping-address' : '#billing-address');
     const paymentEl = checkout.createPaymentElement({ layout: 'tabs' });
     paymentEl.on('ready', () => $('#payment-element').classList.remove('co-skeleton'));
