@@ -91,6 +91,13 @@ function copyDir(src, dest) {
   copyDir(path.join(ROOT, 'site', 'static'), DIST);
   fs.copyFileSync(path.join(ROOT, 'assets', 'favicon.ico'), path.join(DIST, 'favicon.ico'));
 
+  /* Publishable Stripe key in the checkout page, so Stripe can start before our API answers */
+  const checkoutHtml = path.join(DIST, 'checkout', 'index.html');
+  if (fs.existsSync(checkoutHtml)) {
+    fs.writeFileSync(checkoutHtml, fs.readFileSync(checkoutHtml, 'utf8')
+      .replace('__STRIPE_PUBLISHABLE_KEY__', process.env.STRIPE_PUBLISHABLE_KEY || ''));
+  }
+
   console.log('Building pages:');
   for (const page of site.pages) {
     const handle = page.path === '/' ? 'home' : page.path.slice(1);

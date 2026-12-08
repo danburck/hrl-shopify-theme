@@ -22,6 +22,14 @@
   let actions = null;    // loaded actions
   let session = null;    // latest session snapshot
   let busy = false;
+  let first = true;      // first session comes from the request started in the page head
+
+  /* Stripe.js is loaded async; wait for it */
+  function stripeReady() {
+    return new Promise((resolve) => {
+      (function check() { if (window.Stripe) resolve(window.Stripe); else setTimeout(check, 20); })();
+    });
+  }
 
   /* Same look as the old Shopify checkout: white fields on black, yellow accents */
   const appearance = {
@@ -158,27 +166,42 @@
     setBusy(true);
     payBtn.disabled = true;
 
-    let data;
-    try {
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ product: PRODUCT, delivery }),
-      });
-      data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Checkout is unavailable right now.');
-    } catch (err) {
+    /* The first session was already requested in the page head; later ones (Ship/Pickup switch) here */
+    const sessionPromise = (first && window.HRL_SESSION) ? window.HRL_SESSION : fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product: PRODUCT, delivery }),
+    }).then((r) => r.json().then((d) => { if (!r.ok) throw new Error(d.error); return d; }));
+    first = false;
+
+    const fail = (err) => {
       setBusy(false);
       payBtn.disabled = true;
-      showError(err.message || 'Checkout is unavailable right now.');
-      return;
-    }
+      showError((err && err.message) || 'Checkout is unavailable right now.');
+    };
 
-    const stripe = Stripe(data.publishableKey);
+    let publishableKey = window.HRL_STRIPE_PK;
+    if (!publishableKey || publishableKey.indexOf('pk_') !== 0) {
+      try { publishableKey = (await sessionPromise).publishableKey; } catch (err) { fail(err); return; }
+    }
+    sessionPromise.catch(fail);
+
+    const stripe = (await stripeReady())(publishableKey);
+    /* Hand Stripe the secret as a promise, so it loads in parallel with our API call */
     checkout = stripe.initCheckoutElementsSdk({
-      clientSecret: data.clientSecret,
+      clientSecret: sessionPromise.then((d) => d.clientSecret),
       elementsOptions: { appearance, syncAddressCheckbox: delivery === 'ship' ? 'billing' : 'none' },
     });
+
+    /* Mount the forms straight away; Stripe shows them as soon as the session is ready */
+    const addressEl = delivery === 'ship'
+      ? checkout.createShippingAddressElement({ display: { name: 'split' } })
+      : checkout.createBillingAddressElement({ display: { name: 'split' } });
+    addressEl.on('ready', () => $(delivery === 'ship' ? '#shipping-address' : '#billing-address').classList.remove('co-skeleton'));
+    addressEl.mount(delivery === 'ship' ? '#shipping-address' : '#billing-address');
+    const paymentEl = checkout.createPaymentElement({ layout: 'tabs' });
+    paymentEl.on('ready', () => $('#payment-element').classList.remove('co-skeleton'));
+    paymentEl.mount('#payment-element');
 
     checkout.on('change', (s) => {
       session = s;
@@ -197,12 +220,6 @@
     session = actions.getSession();
     renderSummary(session);
 
-    if (delivery === 'ship') {
-      checkout.createShippingAddressElement({ display: { name: 'split' } }).mount('#shipping-address');
-    } else {
-      checkout.createBillingAddressElement({ display: { name: 'split' } }).mount('#billing-address');
-    }
-    checkout.createPaymentElement({ layout: 'tabs' }).mount('#payment-element');
 
     const express = checkout.createExpressCheckoutElement({
       buttonHeight: 48,
@@ -243,6 +260,7 @@
       $$('.co-toggle [data-delivery]').forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
       $$('[data-show]').forEach((el) => { el.hidden = el.dataset.show !== delivery; });
       $('#shipping-methods').innerHTML = '<p class="co-methods__empty">Enter your shipping address to view available shipping methods.</p>';
+      ['#shipping-address', '#billing-address', '#payment-element'].forEach((sel) => $(sel).classList.add('co-skeleton'));
       teardown();
       start();
     });

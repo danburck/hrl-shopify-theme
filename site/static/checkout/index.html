@@ -6,8 +6,20 @@
   <meta name="robots" content="noindex">
   <title>Checkout - Hyper Real Love</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://js.stripe.com">
+  <link rel="preconnect" href="https://api.stripe.com">
+  <link rel="preconnect" href="https://m.stripe.network">
   <link rel="stylesheet" href="/assets/checkout.css">
-  <script src="https://js.stripe.com/endive/stripe.js"></script>
+  <script>
+    /* Start creating the Stripe session right away, while Stripe.js and the page load */
+    window.HRL_STRIPE_PK = '__STRIPE_PUBLISHABLE_KEY__';
+    window.HRL_SESSION = fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product: 'seeker', delivery: 'ship' })
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); });
+  </script>
+  <script src="https://js.stripe.com/endive/stripe.js" async></script>
   <script src="/assets/checkout.js" defer></script>
 </head>
 <body>
@@ -56,12 +68,12 @@
             </div>
 
             <div data-show="ship">
-              <div id="shipping-address"></div>
+              <div id="shipping-address" class="co-skeleton co-skeleton--address"></div>
             </div>
             <div data-show="pickup" hidden>
               <p class="co-note">Free pickup at the next HRL Journal Club, or from our HQ in Kreuzberg by arrangement. We'll email you the date and place. See the <a href="/schedule">Schedule</a>.</p>
               <h3 class="co-sub">Billing address</h3>
-              <div id="billing-address"></div>
+              <div id="billing-address" class="co-skeleton co-skeleton--address"></div>
             </div>
           </section>
 
@@ -75,7 +87,7 @@
           <section class="co-section">
             <h2>Payment</h2>
             <p class="co-hint">All transactions are secure and encrypted.</p>
-            <div id="payment-element"></div>
+            <div id="payment-element" class="co-skeleton co-skeleton--payment"></div>
           </section>
 
           <div id="checkout-error" class="co-error" role="alert" hidden></div>

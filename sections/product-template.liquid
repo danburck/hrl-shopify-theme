@@ -75,6 +75,10 @@
 
     {%- if product.available -%}
       <a href="/checkout" class="product-page__cta" id="product-buy">Buy Now</a>
+      <link rel="prefetch" href="/checkout/">
+      <link rel="prefetch" href="/assets/checkout.css">
+      <link rel="prefetch" href="/assets/checkout.js">
+      <link rel="preconnect" href="https://js.stripe.com">
     {%- else -%}
       <button type="button" class="product-page__cta" disabled>Sold Out</button>
     {%- endif -%}
