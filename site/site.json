@@ -22,7 +22,14 @@
     { "path": "/refund-policy",       "section": "page-refund-policy",       "title": "Refund Policy" },
     { "path": "/shipping-policy",     "section": "page-shipping-policy",     "title": "Shipping Policy" },
     { "path": "/terms-of-service",    "section": "page-terms-of-service",    "title": "Terms of Service" },
-    { "path": "/cancellation-rights", "section": "page-cancellation-rights", "title": "Cancellation Rights" }
+    { "path": "/cancellation-rights", "section": "page-cancellation-rights", "title": "Cancellation Rights" },
+    {
+      "path": "/thank-you",
+      "section": "main-page",
+      "title": "Thank you",
+      "noindex": true,
+      "content": "<p>Your order is in. You'll get a receipt and an invoice by email in a few minutes.</p>\n<p>Shipping orders leave within 2–5 business days. If you chose pickup, we'll email you the date and place.</p>\n<p>Questions? Write to <a href=\"mailto:info@hyperreallove.com\">info@hyperreallove.com</a>.</p>"
+    }
   ],
   "products": [
     {
@@ -31,7 +38,6 @@
       "title": "SEEKER",
       "price": 6500,
       "available": true,
-      "payment_link": "https://buy.stripe.com/test_5kQ7sKcF39L2ag29uy5gc00",
       "description": "<p>Limited pre-order. Ships in 2–5 business days, or free pickup at the next HRL Journal Club.</p>\n<p>&nbsp;</p>\n<p>100% organic cotton canvas (380 GSM)</p>\n<p>White embroidery on crown and back</p>\n<p>Made in Portugal</p>\n<p>Designed in Berlin</p>",
       "images": [
         { "src": "cap-front.webp",  "alt": "SEEKER", "width": 1132, "height": 1188 },

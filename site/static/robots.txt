@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /admin
+Disallow: /thank-you
 
 Sitemap: https://hyperreallove.com/sitemap.xml

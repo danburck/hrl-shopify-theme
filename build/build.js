@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { Liquid } = require('liquidjs');
+const { Resvg } = require('@resvg/resvg-js');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -90,12 +91,18 @@ function copyDir(src, dest) {
   copyDir(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
   copyDir(path.join(ROOT, 'site', 'static'), DIST);
   fs.copyFileSync(path.join(ROOT, 'assets', 'favicon.ico'), path.join(DIST, 'favicon.ico'));
+  // PNG logo for the Stripe checkout (Stripe does not take SVG)
+  const logoSvg = fs.readFileSync(path.join(ROOT, 'assets', 'HRL_logo.svg'));
+  fs.writeFileSync(
+    path.join(DIST, 'assets', 'HRL_logo.png'),
+    new Resvg(logoSvg, { fitTo: { mode: 'width', value: 680 } }).render().asPng()
+  );
 
   console.log('Building pages:');
   for (const page of site.pages) {
     const handle = page.path === '/' ? 'home' : page.path.slice(1);
     await render(page.path, {
-      page: { title: page.title, handle, url: page.path, content: '' },
+      page: { title: page.title, handle, url: page.path, content: page.content || '' },
       page_title: page.title,
       page_description: page.description || '',
       template: page.template === 'index'
@@ -111,7 +118,7 @@ function copyDir(src, dest) {
       template: { name: 'product', suffix: '' },
     }, 'product-template');
   }
-  const urls = [...site.pages.map((p) => p.path), ...products.map((p) => p.path)];
+  const urls = [...site.pages.filter((p) => !p.noindex).map((p) => p.path), ...products.map((p) => p.path)];
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map((u) => `  <url><loc>${site.shop.url}${u}</loc></url>`).join('\n') + '\n</urlset>\n');
