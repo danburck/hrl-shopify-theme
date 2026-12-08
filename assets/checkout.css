@@ -11,14 +11,14 @@
   --panel: #1e1e1e;
   --line: #3a3a3a;
   --muted: #a3a3a3;
-  --radius: 8px;
+  --radius: 12px;
   --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
 }
 
 html, body { margin: 0; padding: 0; }
 body {
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.45;
   color: #fff;
   background: linear-gradient(to right, var(--black) 53.5%, var(--beige) 53.5%);

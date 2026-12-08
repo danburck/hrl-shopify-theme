@@ -26,36 +26,39 @@
   /* Same look as the old Shopify checkout: white fields on black, yellow accents */
   const appearance = {
     theme: 'stripe',
+    labels: 'floating',
     variables: {
       fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif',
-      fontSizeBase: '15px',
+      fontSizeBase: '14px',
       colorPrimary: '#101010',
       colorBackground: '#ffffff',
       colorText: '#101010',
       colorTextSecondary: '#6b6b6b',
       colorTextPlaceholder: '#707070',
       colorDanger: '#ff4d4f',
-      borderRadius: '8px',
+      borderRadius: '12px',
       spacingUnit: '4px',
       focusBoxShadow: '0 0 0 2px #fffb29',
       focusOutline: 'none',
     },
     rules: {
-      '.Input': { border: '1px solid #ffffff', boxShadow: 'none', padding: '14px 12px' },
+      '.Input': { border: '1px solid #dedede', boxShadow: 'none', padding: '14px 12px' },
       '.Input:focus': { border: '1px solid #fffb29', boxShadow: '0 0 0 1px #fffb29' },
       '.Label': { color: '#ffffff', fontWeight: '400' },
-      '.Tab': { border: '1px solid #ffffff', boxShadow: 'none', padding: '12px 14px' },
+      '.Label--floating': { color: '#707070' },
+      '.Label--resting': { color: '#707070' },
+      '.Tab': { border: '1px solid #dedede', boxShadow: 'none', padding: '12px 14px' },
       '.Tab--selected': { border: '2px solid #fffb29', backgroundColor: '#fafaf2', boxShadow: 'none' },
       '.Tab--selected:focus': { boxShadow: '0 0 0 1px #fffb29' },
       '.TabLabel': { fontWeight: '600' },
-      '.Block': { backgroundColor: '#ffffff', border: '1px solid #ffffff' },
+      '.Block': { backgroundColor: '#ffffff', border: '1px solid #dedede' },
       '.CheckboxLabel': { color: '#ffffff' },
       '.CheckboxInput': { borderColor: '#ffffff' },
       '.CheckboxInput--checked': { backgroundColor: '#fffb29', borderColor: '#fffb29' },
       '.Text': { color: '#ffffff' },
       '.TermsText': { color: '#bdbdbd' },
       '.Error': { color: '#ff4d4f' },
-      '.AccordionItem': { border: '1px solid #ffffff', boxShadow: 'none' },
+      '.AccordionItem': { border: '1px solid #dedede', boxShadow: 'none' },
     },
   };
 
@@ -80,14 +83,16 @@
     }
     $('[data-subtotal]').textContent = s.total.subtotal.amount;
     const shipEl = $('[data-shipping]');
-    if (s.shipping && s.shipping.shippingOption) {
+    // Like Shopify: no shipping cost (and a total without it) until there is an address to ship to
+    const hasAddress = delivery === 'pickup' || !!(s.shippingAddress && s.shippingAddress.address && s.shippingAddress.address.line1);
+    if (hasAddress && s.shipping && s.shipping.shippingOption) {
       shipEl.textContent = s.shipping.shippingOption.minorUnitsAmount === 0 ? 'Free' : s.shipping.shippingOption.amount;
       shipEl.classList.remove('co-muted');
     } else {
       shipEl.textContent = delivery === 'pickup' ? 'Free' : 'Enter shipping address';
       shipEl.classList.toggle('co-muted', delivery !== 'pickup');
     }
-    $$('[data-total]').forEach((el) => { el.textContent = s.total.total.amount; });
+    $$('[data-total]').forEach((el) => { el.textContent = hasAddress ? s.total.total.amount : s.total.subtotal.amount; });
   }
 
   /* ---------------- Shipping methods ---------------- */
@@ -193,7 +198,7 @@
     renderSummary(session);
 
     if (delivery === 'ship') {
-      checkout.createShippingAddressElement({ display: { name: 'split' }, fields: { phone: 'always' } }).mount('#shipping-address');
+      checkout.createShippingAddressElement({ display: { name: 'split' } }).mount('#shipping-address');
     } else {
       checkout.createBillingAddressElement({ display: { name: 'split' } }).mount('#billing-address');
     }
