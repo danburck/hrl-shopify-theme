@@ -26,7 +26,10 @@
 /collections               /caps                 301
 /cart                      /seeker               301
 /cart/*                    /seeker               301
-/checkout                  /seeker               301
+/checkouts/*               /seeker               301
+
+# German shortcut for the withdrawal function
+/widerruf                  /withdraw             301
 
 /policies/privacy-policy   /privacy-policy       301
 /policies/refund-policy    /refund-policy        301

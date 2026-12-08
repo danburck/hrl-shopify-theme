@@ -1,0 +1,112 @@
+<section class="page-withdraw">
+  <div class="page-content__inner">
+
+    <p class="page-content__eyebrow">Your Rights</p>
+    <h1 class="page-content__title">Withdraw from contract</h1>
+
+    <div class="page-content__body">
+
+      <!-- Step 1: details (§ 356a BGB: only name, order and an email for the receipt) -->
+      <form id="wd-form" class="wd-form" novalidate>
+        <p>You can withdraw from your order within 14 days of receiving it, without giving a reason. Fill in the fields below, check them on the next screen, then confirm. We'll email you a receipt with the date and time we got it.</p>
+
+        <label class="wd-field">
+          <span>Your name</span>
+          <input name="name" autocomplete="name" required>
+        </label>
+        <label class="wd-field">
+          <span>Email for your receipt</span>
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="wd-field">
+          <span>Order or invoice number, or the order date</span>
+          <input name="order" required placeholder="e.g. HRL-1047 or 12 Dec 2026">
+        </label>
+        <label class="wd-field">
+          <span>What to withdraw from (optional; leave empty for the whole order)</span>
+          <input name="items" placeholder="e.g. one of two SEEKER caps">
+        </label>
+
+        <p class="wd-error" id="wd-error" hidden></p>
+        <button type="submit" class="product-page__cta wd-btn">Vertrag widerrufen · Withdraw from contract</button>
+      </form>
+
+      <!-- Step 2: review and confirm -->
+      <div id="wd-review" hidden>
+        <p>Please check your details. Your withdrawal is only sent once you press the button below.</p>
+        <ul id="wd-summary"></ul>
+        <p class="wd-error" id="wd-error2" hidden></p>
+        <button type="button" class="product-page__cta wd-btn" id="wd-confirm">Widerruf bestätigen · Confirm withdrawal</button>
+        <button type="button" class="wd-back" id="wd-back">Change details</button>
+      </div>
+
+      <!-- Step 3: received -->
+      <div id="wd-done" hidden>
+        <p class="page-content__section-label">Withdrawal received</p>
+        <p id="wd-done-text"></p>
+        <p>Please send the item back within 14 days to: Daniel Martin Burckhardt, Hyper Real Love, Bouchéstr. 53, 12059 Berlin, Germany. We'll refund you within 14 days of your withdrawal, to the payment method you used. Questions? <a href="mailto:info@hyperreallove.com">info@hyperreallove.com</a></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .wd-field { display: block; margin-bottom: var(--space-5); }
+  .wd-field span { display: block; font-family: var(--font-body); font-size: var(--text-md); color: var(--color-white); margin-bottom: var(--space-2); }
+  .wd-field input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 12px 14px; border: 1px solid #dedede; border-radius: 6px; background: #fff; color: #101010; font: 16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .wd-field input:focus { outline: none; border-color: var(--color-yellow); box-shadow: 0 0 0 1px var(--color-yellow); }
+  .wd-btn { display: block; margin-top: var(--space-6); }
+  .wd-btn:disabled { opacity: .5; cursor: default; }
+  .wd-back { display: block; margin: var(--space-4) auto 0; background: none; border: 0; color: var(--color-yellow); font-family: var(--font-body); font-size: var(--text-md); text-decoration: underline; cursor: pointer; }
+  .wd-error { color: #ffb3b3 !important; }
+  #wd-summary li strong { color: var(--color-yellow); }
+</style>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const form = $('wd-form'), review = $('wd-review'), done = $('wd-done');
+  let data = null;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const showErr = (el, msg) => { el.textContent = msg; el.hidden = !msg; };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    data = Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v).trim()]));
+    if (!data.name || !data.order || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      return showErr($('wd-error'), 'Please fill in your name, a valid email and your order.');
+    }
+    showErr($('wd-error'), '');
+    $('wd-summary').innerHTML =
+      `<li><strong>Name:</strong> ${esc(data.name)}</li>` +
+      `<li><strong>Email:</strong> ${esc(data.email)}</li>` +
+      `<li><strong>Order:</strong> ${esc(data.order)}</li>` +
+      `<li><strong>Withdraw from:</strong> ${esc(data.items || 'the whole order')}</li>`;
+    form.hidden = true; review.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  $('wd-back').addEventListener('click', () => { review.hidden = true; form.hidden = false; });
+
+  $('wd-confirm').addEventListener('click', async () => {
+    const btn = $('wd-confirm');
+    btn.disabled = true;
+    showErr($('wd-error2'), '');
+    try {
+      const res = await fetch('/api/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || 'Something went wrong');
+      const when = new Date(out.receivedAt).toLocaleString('en-GB', { timeZone: 'Europe/Berlin', dateStyle: 'long', timeStyle: 'short' });
+      $('wd-done-text').textContent = `We received your withdrawal on ${when} (Berlin time). ` +
+        (out.emailed ? `A receipt is on its way to ${data.email}.` : `We'll confirm it by email to ${data.email}.`);
+      review.hidden = true; done.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (err) {
+      btn.disabled = false;
+      showErr($('wd-error2'), `${err.message}. Please try again, or email info@hyperreallove.com. Your withdrawal is valid by email too.`);
+    }
+  });
+})();
+</script>
