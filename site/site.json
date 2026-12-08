@@ -31,7 +31,7 @@
       "title": "SEEKER",
       "price": 6500,
       "available": true,
-      "payment_link": "",
+      "payment_link": "https://buy.stripe.com/test_5kQ7sKcF39L2ag29uy5gc00",
       "description": "<p>Limited pre-order. Ships in 2–5 business days, or free pickup at the next HRL Journal Club.</p>\n<p>&nbsp;</p>\n<p>100% organic cotton canvas (380 GSM)</p>\n<p>White embroidery on crown and back</p>\n<p>Made in Portugal</p>\n<p>Designed in Berlin</p>",
       "images": [
         { "src": "cap-front.webp",  "alt": "SEEKER", "width": 1132, "height": 1188 },
