@@ -1,0 +1,75 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=Spectral:wght@300;400;600&display=swap');
+
+  .hrl-founding { background: #101010; color: #f5f1e6; font-family: 'Spectral', Georgia, serif; font-weight: 300; line-height: 1.65; padding: 72px 24px 64px; }
+  .hrl-founding * { box-sizing: border-box; margin: 0; }
+  .hrl-wrap { max-width: 620px; margin: 0 auto; }
+
+  .hrl-eyebrow { font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #fffb29; margin-bottom: 28px; }
+  .hrl-founding h1 { font-family: 'IM Fell DW Pica', serif; font-weight: 400; font-size: clamp(38px, 7vw, 58px); line-height: 1.08; color: #f5f1e6; margin-bottom: 22px; }
+  .hrl-lede { font-size: 19px; max-width: 54ch; margin-bottom: 44px; }
+  .hrl-lede em { font-family: 'IM Fell DW Pica', serif; font-style: italic; color: #fffb29; }
+
+  .hrl-card { border: 1px solid rgba(245,241,230,.25); padding: 30px 28px 26px;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(245,241,230,.07) 31px, rgba(245,241,230,.07) 32px);
+    margin-bottom: 36px; }
+  .hrl-card h2 { font-family: 'IM Fell DW Pica', serif; font-weight: 400; font-size: 24px; margin-bottom: 18px; color: #fffb29; }
+  .hrl-card ul { list-style: none; padding: 0; }
+  .hrl-card li { padding-left: 26px; position: relative; margin-bottom: 12px; font-size: 17px; }
+  .hrl-card li::before { content: '○'; position: absolute; left: 0; color: #fffb29; }
+  .hrl-card li:first-child::before { content: '●'; }
+
+  .hrl-refund { font-size: 16px; color: #b9b5a8; max-width: 52ch; margin-bottom: 40px; }
+  .hrl-refund strong { color: #f5f1e6; font-weight: 600; }
+
+  .hrl-cta { display: inline-block; background: #fffb29; color: #101010; font-family: 'Spectral', Georgia, serif; font-weight: 600; font-size: 18px; text-decoration: none; padding: 18px 34px; border-radius: 2px; margin-bottom: 14px; }
+  .hrl-cta:hover { background: #f5f1e6; }
+  .hrl-cta:focus-visible { outline: 3px solid #f5f1e6; outline-offset: 3px; }
+  .hrl-cta-note { font-size: 14px; color: #b9b5a8; margin-bottom: 56px; }
+
+  .hrl-founder { display: flex; align-items: center; gap: 16px; border-top: 1px solid rgba(245,241,230,.18); padding-top: 28px; }
+  .hrl-monogram { width: 52px; height: 52px; border-radius: 50%; border: 1px solid #fffb29; color: #fffb29; font-family: 'IM Fell DW Pica', serif; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .hrl-founder p { font-size: 15px; color: #b9b5a8; }
+  .hrl-founder p strong { color: #f5f1e6; font-weight: 600; display: block; }
+
+  @media (max-width: 480px) {
+    .hrl-founding { padding: 48px 20px 48px; }
+    .hrl-card { padding: 24px 20px 20px; }
+  }
+</style>
+
+<div class="hrl-founding">
+  <div class="hrl-wrap">
+    <p class="hrl-eyebrow">Hyper Real Love</p>
+
+    <h1>The Daily Journal Club</h1>
+
+    <p class="hrl-lede">A 15-minute guided journaling ritual. Live, every morning, in community. You show up, follow the prompts, write. Or stream it in your own time afterwards. <em>Done before the day begins.</em></p>
+
+    <div class="hrl-card">
+      <h2>Founding membership</h2>
+      <ul>
+        <li>1 of 30 founding spots</li>
+        <li>15&nbsp;&euro; a month, locked at the founding price for as long as you stay</li>
+        <li>First cohort access, and a direct say in shaping the ritual and the roadmap</li>
+      </ul>
+    </div>
+
+    <p class="hrl-refund"><strong>The deposit is 15&nbsp;&euro; and fully refundable.</strong> If we don't launch, or you change your mind before we do, you get it back. No questions, no delay. Your membership only starts when the Daily Journal Club does.</p>
+
+    <a class="hrl-cta" href="https://buy.stripe.com/5kQ7sKcF39L2ag29uy5gc00">Reserve my founding spot &middot; 15&nbsp;&euro;</a>
+    <p class="hrl-cta-note">Secure payment via Stripe. One deposit today, no subscription yet.</p>
+
+    <div class="hrl-founder">
+      <div class="hrl-monogram">DB</div>
+      <p><strong>Daniel Martin Burckhardt</strong>I've hosted Journal Clubs online and in Berlin since 2025. This is the next chapter, and I'd love to build it with you. Questions: daniel@hyperreallove.com</p>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Founding",
+  "settings": []
+}
+{% endschema %}

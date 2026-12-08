@@ -1691,10 +1691,16 @@ ul, ol {
 .page-manifesto__body p {
   font-family: var(--font-body);
   font-size: var(--text-lg);    /* 20px — matches original scale */
-  line-height: 1.7;
+  line-height: 2;
   color: var(--color-white);    /* white — matches original */
   text-align: justify;
-  margin-bottom: var(--space-5);
+  margin-bottom: 0;             /* letter style: no gap between paragraphs */
+}
+
+/* Letter style (like Letter 1): first paragraph flush left,
+   following paragraphs marked by indentation only */
+.page-manifesto__body p + p {
+  text-indent: 2em;
 }
 
 /* Newsletter signup at bottom */
