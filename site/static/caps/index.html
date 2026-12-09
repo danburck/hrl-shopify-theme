@@ -67,8 +67,8 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
 <body>
-<header class="p-header"><button class="p-menu" id="p-menu" aria-label="Open navigation" aria-controls="p-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#fffb29" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><a class="p-logo" href="/"><img src="/caps/HRL_logo.svg" alt="Hyper Real Love"></a><a class="p-blurb" href="/manifesto" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" aria-hidden="true" draggable="false"></a><nav class="p-nav"><a href="/journal-club">Journal Club</a><a href="/schedule">Schedule</a><a href="/caps" aria-current="page">Caps</a></nav></header>
-<div class="p-overlay" id="p-overlay"><nav class="p-drawer" id="p-drawer" role="dialog" aria-label="Navigation menu" aria-modal="true" aria-hidden="true"><div class="p-drawer__links"><a href="/manifesto" class="p-drawer__blurb" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" width="70" height="70" aria-hidden="true" draggable="false"></a><a href="/journal-club">Journal Club</a><a href="/schedule">Schedule</a><a href="/caps">Caps</a></div></nav></div>
+<header class="p-header"><button class="p-menu" id="p-menu" aria-label="Open navigation" aria-controls="p-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#fffb29" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><a class="p-logo" href="/"><img src="/caps/HRL_logo.svg" alt="Hyper Real Love"></a><a class="p-blurb" href="/manifesto" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" aria-hidden="true" draggable="false"></a><nav class="p-nav"><a href="/caps" aria-current="page">Caps</a><a href="/journal-club">Journal Club</a><a href="/schedule">Schedule</a></nav></header>
+<div class="p-overlay" id="p-overlay"><nav class="p-drawer" id="p-drawer" role="dialog" aria-label="Navigation menu" aria-modal="true" aria-hidden="true"><div class="p-drawer__links"><a href="/manifesto" class="p-drawer__blurb" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" width="70" height="70" aria-hidden="true" draggable="false"></a><a href="/caps">Caps</a><a href="/journal-club">Journal Club</a><a href="/schedule">Schedule</a></div></nav></div>
 <main class="stage">
   <div class="word" id="word">Seeker</div>
   <canvas id="c" aria-label="The SEEKER cap. Drag to turn it."></canvas>
@@ -148,7 +148,7 @@ function makeCap(img) {
 const caps = imgs.map(makeCap);
 
 /* All caps sit on a slow turntable: the chosen one in front, the others waiting in the back */
-const rondelle = true; let cur = 0, spin = 0, spinTarget = 0;
+const rondelle = true, onHome = location.pathname === '/'; let cur = 0, spin = 0, spinTarget = 0;
 const step = (Math.PI * 2) / V.length;
 
 function show(i) {
@@ -162,7 +162,7 @@ function show(i) {
   if (v.price) p.textContent = '€' + (v.price / 100).toFixed(2).replace('.', ',');
   if (v.sold) { b.textContent = 'Sold out'; b.classList.add('is-soldout'); b.removeAttribute('href'); p.classList.add('is-soldout-price'); }
   else { b.textContent = 'Buy now'; b.classList.remove('is-soldout'); b.href = '/checkout'; p.classList.remove('is-soldout-price'); }
-  history.replaceState(null, '', cur === 0 ? '/caps' : '/caps/' + v.handle); document.title = v.name + ' | Hyper Real Love';
+  history.replaceState(null, '', cur === 0 ? (onHome ? '/' : '/caps') : '/caps/' + v.handle); document.title = v.name + ' | Hyper Real Love';
   canvas.setAttribute('aria-label', `The ${v.name.toUpperCase()} cap. Drag to turn it.`);
 }
 // The cap in front follows the URL: /caps is the Seeker, /caps/preacher, /caps/observer

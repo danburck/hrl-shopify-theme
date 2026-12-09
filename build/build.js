@@ -118,6 +118,13 @@ function copyDir(src, dest) {
       template: { name: 'product', suffix: '' },
     }, 'product-template');
   }
+  /* The Caps page is the landing page too (hyperreallove.com shows the caps; the manifesto stays at /manifesto) */
+  const capsHtml = path.join(DIST, 'caps', 'index.html');
+  if (fs.existsSync(capsHtml)) {
+    fs.writeFileSync(path.join(DIST, 'index.html'), fs.readFileSync(capsHtml, 'utf8')
+      .replace('<link rel="canonical" href="https://hyperreallove.com/caps">', '<link rel="canonical" href="https://hyperreallove.com/">'));
+    console.log('  / (Caps page)');
+  }
   const urls = [...site.pages.filter((p) => !p.noindex).map((p) => p.path), ...products.map((p) => p.path)];
   if (fs.existsSync(path.join(DIST, 'caps', 'index.html'))) urls.push('/caps'); // static page (the cap in 3D)
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'),
