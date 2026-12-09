@@ -27,7 +27,10 @@ Status on 9 Dec 2026. Shopify is charged next on **11 Jan 2027**, so all of this
    Sessions, Customers and Invoices write access), and `STRIPE_PUBLISHABLE_KEY` to the live publishable key.
    Scope both to **Production** only, so draft links stay in test mode.
 4. **Stripe customer emails (live).** Stripe → Settings → Customer emails: turn on "Successful payments"
-   so customers get the receipt, and make sure invoice emails are on for paid invoices.
+   (receipt with the invoice PDF) and "Refunds".
+4b. **Email sender for the withdrawal form.** `/withdraw` saves each withdrawal on the Stripe customer, but it
+   only emails the legally required confirmation once `RESEND_API_KEY` and `WITHDRAW_FROM` are set
+   (a free resend.com account, with hyperreallove.com verified there by adding DNS records).
 5. **Publish the site.** Say "deploy to production". Claude then publishes the `netlify-port` branch with
    `netlify deploy --prod`. Then do one real purchase, refund it, and check the receipt and invoice.
 6. **Point the domain at Netlify.** The DNS is at Squarespace (registrar GoDaddy). Netlify → Domain
