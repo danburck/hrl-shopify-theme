@@ -96,19 +96,21 @@ textarea.field{min-height:64px;resize:vertical}
 .wd{background:var(--refbg);color:var(--ref);border-radius:10px;padding:10px 12px;margin-bottom:14px}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 body{background:#0c0c0c;height:100vh;overflow:hidden}
-.app{display:grid;grid-template-columns:64px minmax(0,1fr);height:100vh}
-.rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 12px}
-.rail .logo{color:var(--y);font-weight:800;font-size:15px;letter-spacing:.02em;margin:2px 0 14px;text-decoration:none!important}
-.rail a.it{position:relative;width:40px;height:36px;display:grid;place-items:center;border-radius:10px;color:#b5b5b5}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100vh}
+.rail{display:flex;flex-direction:column;gap:2px;padding:12px 10px 12px 12px}
+.rail .logo{display:flex;align-items:center;gap:8px;color:var(--y);font-weight:800;font-size:16px;letter-spacing:.02em;margin:4px 6px 16px;text-decoration:none!important}
+.rail .logo small{color:#8a8a8a;font-weight:600;font-size:12px;letter-spacing:0}
+.rail a.it{position:relative;display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:9px;color:#e3e3e3;font-size:13.5px;font-weight:600}
 .rail a.it:hover{background:#1f1f1f;color:#fff;text-decoration:none}
-.rail a.it[aria-current=page]{background:#2e2e2e;color:#fff}
-.rail svg{width:20px;height:20px}
-.rail .cnt{position:absolute;top:2px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--y);color:#101010;font-size:10.5px;font-weight:700;line-height:16px;text-align:center}
-.rail hr{width:22px;border:0;border-top:1px solid #333;margin:6px 0}
+.rail a.it[aria-current=page]{background:#303030;color:#fff}
+.rail svg{width:18px;height:18px;flex:none;color:#b5b5b5}
+.rail a.it[aria-current=page] svg{color:#fff}
+.rail .lbl{flex:1}
+.rail .cnt{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--y);color:#101010;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 .rail .sp{flex:1}
-.rail .me{width:32px;height:32px;border-radius:8px;background:#2e2e2e;color:var(--y);font-weight:800;font-size:10.5px;display:grid;place-items:center}
-.tip{position:absolute;left:48px;top:50%;transform:translateY(-50%);background:#303030;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:40}
-.rail a.it:hover .tip,.rail a.it:focus-visible .tip{opacity:1}
+.rail .store{display:flex;align-items:center;gap:10px;padding:6px 8px;color:#e3e3e3;font-weight:600;font-size:13.5px}
+.rail .me{width:24px;height:24px;border-radius:6px;background:#2e2e2e;color:var(--y);font-weight:800;font-size:9px;display:grid;place-items:center;flex:none}
+.tip{display:none}
 .panel{background:var(--bg);margin:8px 8px 8px 0;border-radius:16px;overflow:auto;position:relative}
 .ptop{display:flex;align-items:center;gap:10px;padding:14px max(3vw,14px) 0;position:relative;z-index:3;max-width:1200px;margin:0 auto}
 .ptop .ttl{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--strong);font-size:14px}
@@ -125,7 +127,7 @@ main{width:100%}
 .tag.me{background:var(--y);color:#101010}
 .mailtbl td{white-space:normal;vertical-align:top}
 pre.tpl{background:#f7f7f7;border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
-@media(max-width:560px){.app{grid-template-columns:52px minmax(0,1fr)}.panel{margin:6px 6px 6px 0;border-radius:12px}.tip{display:none}}
+@media(max-width:760px){.app{grid-template-columns:56px minmax(0,1fr)}.rail{padding:12px 8px;align-items:center}.rail .lbl,.rail .logo small,.rail .store span{display:none}.rail a.it{width:40px;justify-content:center;padding:0}.rail .cnt{position:absolute;top:0;right:-2px;min-width:16px;height:16px;line-height:16px;font-size:10px}.rail .logo{margin:4px 0 14px}.panel{margin:6px 6px 6px 0;border-radius:12px}}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip div:nth-child(3){border-right:0}.strip div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media(max-width:560px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div{border-right:0!important;border-bottom:1px solid var(--line)}.sum{grid-template-columns:80px minmax(0,1fr) auto}}
 </style>
@@ -133,11 +135,11 @@ pre.tpl{background:#f7f7f7;border:1px solid var(--line);border-radius:8px;paddin
 <body>
 <div class="app">
 <nav class="rail" aria-label="Admin">
-  <a class="logo" href="#" aria-label="HRL admin home">HRL</a>
-  <a class="it" href="#" id="nav-home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 9 10 3.8 16.5 9v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 13.5h5"/></svg><span class="tip">Home</span></a>
-  <a class="it" href="#orders" id="nav-orders"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 11.5 5.2 5a1.5 1.5 0 0 1 1.4-1h6.8a1.5 1.5 0 0 1 1.4 1l1.7 6.5V15a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3.5 15z"/><path d="M3.5 11.5h3.8l.9 1.7h3.6l.9-1.7h3.8"/></svg><span class="cnt" id="nav-cnt" hidden></span><span class="tip">Orders</span></a>
+  <a class="logo" href="#" aria-label="HRL admin home">HRL <small>Admin</small></a>
+  <a class="it" href="#" id="nav-home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 9 10 3.8 16.5 9v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 13.5h5"/></svg><span class="lbl">Home</span></a>
+  <a class="it" href="#orders" id="nav-orders"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 11.5 5.2 5a1.5 1.5 0 0 1 1.4-1h6.8a1.5 1.5 0 0 1 1.4 1l1.7 6.5V15a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3.5 15z"/><path d="M3.5 11.5h3.8l.9 1.7h3.6l.9-1.7h3.8"/></svg><span class="lbl">Orders</span><span class="cnt" id="nav-cnt" hidden></span></a>
   <span class="sp"></span>
-  <span class="me" title="Hyper Real Love">HRL</span>
+  <span class="store"><span class="me" aria-hidden="true">HRL</span><span>Hyper Real Love</span></span>
 </nav>
 <div class="panel" id="panel">
   <div class="ptop"><span class="sp"></span><span class="mode" id="mode">…</span><button id="refresh">Refresh</button></div>
