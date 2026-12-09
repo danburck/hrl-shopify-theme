@@ -2225,12 +2225,6 @@ a.product-page__cta {
 /* Menu links: same box as on the Caps page, so the text sits at exactly the same height */
 .site-header__nav .nav-link { line-height: 22px; }
 
-/* Header on phones: the same as the Caps page (the master): logo left, Journal Club / Schedule / Caps right */
-@media (max-width: 768px) {
-  .site-header__menu-toggle, .site-header__mobile-cart { display: none; }
-  .site-header__logo { position: static; transform: none; }
-  .site-header__nav { display: flex; gap: 16px; }
-}
 @media (max-width: 700px) {
   :root { --header-height: 72px; }
   .site-header__logo-img { height: 28px; }

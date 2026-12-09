@@ -29,12 +29,28 @@
   /* Same menu as the rest of the site: italic IM Fell, yellow */
   .p-header nav.p-nav { font: italic 17px var(--body); letter-spacing: 0; text-transform: none; gap: 24px; }
   .p-header nav.p-nav a:hover { opacity: .55; }
-  @media (max-width: 768px) { .p-header nav.p-nav { gap: 16px; } .p-blurb { display: none; } }
+  /* Phones: collapsed menu like every other page (menu button left, logo centred, drawer from the left) */
+  .p-menu { display: none; align-items: center; justify-content: center; background: none; border: 0; padding: 8px; cursor: pointer; }
+  .p-overlay { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+  .p-overlay.is-open { pointer-events: all; }
+  .p-drawer { position: absolute; top: 0; left: 0; bottom: 10%; right: 20%; background: #101010; transform: translateX(-100%); transition: transform 400ms cubic-bezier(.77,0,.175,1); padding: 32px 24px; }
+  .p-drawer.is-open { transform: translateX(0); }
+  .p-drawer__links { display: flex; flex-direction: column; gap: 24px; margin-top: 64px; }
+  .p-drawer__links a { font: italic 24px var(--body); color: var(--yellow); text-decoration: none; }
+  .p-drawer__blurb { display: inline-flex; width: fit-content; margin-bottom: 16px; }
+  .p-drawer__blurb img { width: 54px; height: 54px; animation: blurb-flicker 3s ease-in-out infinite; }
+  @media (max-width: 768px) {
+    .p-blurb, .p-header nav.p-nav { display: none; }
+    .p-menu { display: flex; }
+    .p-header { height: 72px; padding-top: 0; padding-bottom: 0; }
+    .p-header .p-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
 <body>
-<header class="p-header"><a href="/"><img src="/caps/HRL_logo.svg" alt="Hyper Real Love"></a><a class="p-blurb" href="/manifesto" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" aria-hidden="true" draggable="false"></a><nav class="p-nav"><a href="/journal-club">Journal Club</a><a href="/schedule">Schedule</a><a href="/caps" aria-current="page">Caps</a></nav></header>
+<header class="p-header"><button class="p-menu" id="p-menu" aria-label="Open navigation" aria-controls="p-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#fffb29" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><a class="p-logo" href="/"><img src="/caps/HRL_logo.svg" alt="Hyper Real Love"></a><a class="p-blurb" href="/manifesto" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" aria-hidden="true" draggable="false"></a><nav class="p-nav"><a href="/journal-club">Journal Club</a><a href="/schedule">Schedule</a><a href="/caps" aria-current="page">Caps</a></nav></header>
+<div class="p-overlay" id="p-overlay"><nav class="p-drawer" id="p-drawer" role="dialog" aria-label="Navigation menu" aria-modal="true" aria-hidden="true"><div class="p-drawer__links"><a href="/manifesto" class="p-drawer__blurb" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" width="70" height="70" aria-hidden="true" draggable="false"></a><a href="/journal-club">Journal Club</a><a href="/schedule">Schedule</a><a href="/caps">Caps</a></div></nav></div>
 <main class="stage">
   <div class="word" id="word">Seeker</div>
   <canvas id="c" aria-label="The SEEKER cap. Drag to turn it."></canvas>
@@ -44,6 +60,15 @@
     <div class="right"><span class="p-price">€65,00</span><a class="p-buy" href="/checkout">Buy now</a></div>
   </div>
 </main>
+<script>
+  (function () {
+    var btn = document.getElementById('p-menu'), ov = document.getElementById('p-overlay'), dr = document.getElementById('p-drawer');
+    function set(open) { dr.classList.toggle('is-open', open); ov.classList.toggle('is-open', open); dr.setAttribute('aria-hidden', String(!open)); btn.setAttribute('aria-expanded', String(open)); }
+    btn.addEventListener('click', function () { set(!dr.classList.contains('is-open')); });
+    ov.addEventListener('click', function (e) { if (!dr.contains(e.target)) set(false); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  })();
+</script>
 <script type="module">
 import * as THREE from 'three';
 const canvas = document.getElementById('c');
