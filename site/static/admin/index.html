@@ -816,7 +816,7 @@ function growthPage() {
     </div>
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center"><code class="url" id="u-out"></code><button class="btn" id="u-copy">Copy link</button></div>
   </section>
-  <p class="hint" style="text-align:left">How it works: when someone arrives from another site or a tagged link, the site remembers that source in their browser tab (no cookie, nothing personal) and sends it with the checkout. Orders before ${dLong(ATTR_FROM)} show as "Not tracked yet". Visitor numbers aren't tracked.</p>`;
+  <p class="hint" style="text-align:left">How it works: when someone arrives from another site or a tagged link, the source travels along in the links they click on the site and is sent with the checkout. Nothing is stored on their device, so no consent banner is needed. Orders before ${dLong(ATTR_FROM)} show as "Not tracked yet". Visitor numbers aren't tracked.</p>`;
   const slug = (v) => v.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const upd = () => {
     const u = new URL('https://hyperreallove.com' + $('u-page').value);

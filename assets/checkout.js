@@ -10,7 +10,7 @@
   let MAX_QTY = 5;
   let code = '';       // applied discount code
   let discount = null; // { code, label } from the API
-  const attribution = (() => { try { return JSON.parse(sessionStorage.getItem('hrl_src')); } catch (e) { return null; } })();
+  const attribution = (function () { var q = new URLSearchParams(location.search); return { source: q.get('utm_source'), medium: q.get('utm_medium'), campaign: q.get('utm_campaign'), referrer: q.get('hrl_ref'), landing: q.get('hrl_land') }; })(); // from the link that brought them here (see theme.js)
   const KIT_FORM = 'https://app.kit.com/forms/9524089/subscriptions';
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -92,6 +92,14 @@
     payBtn.textContent = on ? 'Processing…' : 'Pay now';
   }
 
+  /* Discount in cents: per-discount amounts if Stripe sends them, else the total's discount line */
+  function discountCents(s) {
+    const per = (s.discountAmounts || []).reduce((n, d) => n + Math.abs(Number(d.minorUnitsAmount ?? (d.amount && d.amount.minorUnitsAmount)) || 0), 0);
+    if (per) return per;
+    const t = s.total && s.total.discount;
+    return t ? Math.abs(Number(t.minorUnitsAmount) || 0) : 0;
+  }
+
   /* ---------------- Summary (right column) ---------------- */
   function renderSummary(s) {
     if (!s) return;
@@ -101,10 +109,10 @@
       $('[data-line]').textContent = item.subtotal.amount;
     }
     $('[data-subtotal]').textContent = s.total.subtotal.amount;
-    const off = s.total.discount && s.total.discount.minorUnitsAmount;
+    const off = discountCents(s);
     $('[data-discount-row]').hidden = !off;
     if (off) {
-      $('[data-discount]').textContent = '−' + s.total.discount.amount.replace(/^-/, '');
+      $('[data-discount]').textContent = '−€' + (off / 100).toFixed(2);
       $('[data-code]').innerHTML = '';
       $('[data-code]').append(code, Object.assign(document.createElement('button'), { type: 'button', textContent: '×', title: 'Remove code', onclick: () => applyCode('') }));
     }

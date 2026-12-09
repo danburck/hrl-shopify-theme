@@ -84,7 +84,7 @@ export function authorised(req) {
   catch { return false; }
 }
 
-/* Attribution sent by the site (first party, stored in the buyer's browser). Short strings only. */
+/* Attribution sent by the site (carried in the visit's links, nothing stored on the device). Short strings only. */
 export function attribution(a) {
   if (!a || typeof a !== 'object') return {};
   const clean = (v, n = 80) => String(v || '').replace(/[^\w\-.:/?=&%+ ]/g, '').trim().slice(0, n);

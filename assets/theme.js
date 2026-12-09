@@ -198,31 +198,34 @@ function closeDrawer(drawerEl, overlayEl) {
 
 /* ------------------------------------------------------------
    Order attribution: where did this visit come from?
-   Kept in sessionStorage for this tab only (no cookie, nothing
-   personal) and sent with the checkout, so Admin → Growth can
-   show which links and channels bring orders.
+   Nothing is stored on the visitor's device. The source (a tagged
+   link or the referring site) rides along in the links of this
+   visit, so the checkout can send it and Admin → Growth can show
+   which links and channels bring orders.
    ------------------------------------------------------------ */
 (function () {
   try {
-    var KEY = 'hrl_src';
     var q = new URLSearchParams(location.search);
+    var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'hrl_ref', 'hrl_land'];
+    var carry = new URLSearchParams();
+    keys.forEach(function (k) { if (q.get(k)) carry.set(k, q.get(k).slice(0, 80)); });
     var ref = document.referrer ? new URL(document.referrer) : null;
     var external = ref && !/(^|\.)hyperreallove\.com$/.test(ref.hostname) && ref.hostname !== location.hostname;
-    var touch = null;
-    if (q.get('utm_source') || q.get('utm_campaign')) {
-      touch = { source: q.get('utm_source') || '', medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' };
-    } else if (q.get('ref')) {
-      touch = { source: q.get('ref'), medium: 'link', campaign: '' };
-    } else if (external) {
+    if (!carry.get('utm_source') && external) {
       var host = ref.hostname.replace(/^(www|l|lm|m)\./, '');
       var social = /instagram|facebook|tiktok|linkedin|t\.co|twitter|x\.com|reddit|youtube|threads/.test(host);
       var search = /google\.|bing\.|duckduckgo|ecosia|yahoo\.|startpage/.test(host);
-      touch = { source: host.split('.').slice(-2, -1)[0] || host, medium: social ? 'social' : search ? 'organic' : 'referral', campaign: '' };
+      carry.set('utm_source', host.split('.').slice(-2, -1)[0] || host);
+      carry.set('utm_medium', social ? 'social' : search ? 'organic' : 'referral');
+      carry.set('hrl_ref', host);
     }
-    if (touch) {
-      touch.referrer = ref ? ref.hostname : '';
-      touch.landing = location.pathname;
-      sessionStorage.setItem(KEY, JSON.stringify(touch));
-    }
-  } catch (e) { /* storage blocked: no attribution */ }
+    if (!carry.get('utm_source')) return;
+    if (!carry.get('hrl_land')) carry.set('hrl_land', location.pathname);
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var u = new URL(a.getAttribute('href'), location.href);
+      if (u.origin !== location.origin || /^(mailto|tel):/.test(a.getAttribute('href')) || /^\/(admin|assets)\//.test(u.pathname)) return;
+      carry.forEach(function (v, k) { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+      a.setAttribute('href', u.pathname + u.search + u.hash);
+    });
+  } catch (e) { /* no attribution */ }
 })();
