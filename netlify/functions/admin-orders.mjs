@@ -41,9 +41,13 @@ function toOrder(s) {
     created: s.created,
     livemode: s.livemode,
     email: s.customer_details?.email || cust?.email || '',
-    name: ship?.name || s.customer_details?.name || cust?.name || '',
+    name: s.customer_details?.name || ship?.name || cust?.name || '',
+    shipName: ship?.name || '',
     phone: s.customer_details?.phone || '',
-    address: ship?.address || s.customer_details?.address || null,
+    address: ship?.address || null,
+    billing: s.customer_details?.address || null,
+    billingName: s.customer_details?.name || '',
+    note: meta.note || '',
     delivery,
     shippingName: rate?.display_name || '',
     shippingAmount: s.shipping_cost?.amount_total || 0,
@@ -118,30 +122,31 @@ export default async (req) => {
 
     if (req.method === 'POST') {
       const body = await req.json().catch(() => ({}));
-      const status = String(body.status || '');
-      if (!/^pi_[A-Za-z0-9]+$/.test(String(body.paymentIntent || '')) || !STATUSES.includes(status)) {
+      const status = body.status === undefined ? null : String(body.status);
+      const hasNote = typeof body.note === 'string';
+      if (!/^pi_[A-Za-z0-9]+$/.test(String(body.paymentIntent || '')) || (status !== null && !STATUSES.includes(status)) || (status === null && !hasNote)) {
         return Response.json({ error: 'Bad request' }, { status: 400 });
       }
       const tracking = String(body.tracking || '').trim().slice(0, 200);
       const pi = await stripe.paymentIntents.retrieve(body.paymentIntent);
       if (pi.metadata?.shop !== 'hrl') {
         /* older test orders were made before the shop tag existed; allow them, but never touch other apps' payments */
-        if (!/SEEKER/i.test(pi.description || '') && !(pi.metadata?.handle)) {
-          const sessions = await stripe.checkout.sessions.list({ payment_intent: pi.id, limit: 1, expand: ['data.line_items'] });
-          const s = sessions.data[0];
-          if (!s || !(s.line_items?.data || []).some((li) => /SEEKER/i.test(li.description || ''))) {
-            return Response.json({ error: 'Not an HRL order' }, { status: 403 });
-          }
+        const sessions = await stripe.checkout.sessions.list({ payment_intent: pi.id, limit: 1, expand: ['data.line_items'] });
+        const s = sessions.data[0];
+        if (!s || !(s.line_items?.data || []).some((li) => /SEEKER/i.test(li.description || ''))) {
+          return Response.json({ error: 'Not an HRL order' }, { status: 403 });
         }
       }
-      await stripe.paymentIntents.update(pi.id, {
-        metadata: {
-          fulfilment: status,
-          tracking: status === 'open' ? '' : tracking,
-          fulfilled_at: status === 'open' ? '' : new Date().toISOString(),
-        },
+      const metadata = {};
+      if (status !== null) Object.assign(metadata, {
+        fulfilment: status,
+        tracking: status === 'open' ? '' : tracking,
+        fulfilled_at: status === 'open' ? '' : new Date().toISOString(),
       });
-      return Response.json({ ok: true, paymentIntent: pi.id, fulfilment: status, tracking: status === 'open' ? '' : tracking }, { headers });
+      if (hasNote) metadata.note = body.note.trim().slice(0, 500);
+      const updated = await stripe.paymentIntents.update(pi.id, { metadata });
+      const m = updated.metadata || {};
+      return Response.json({ ok: true, paymentIntent: pi.id, fulfilment: m.fulfilment || 'open', tracking: m.tracking || '', fulfilledAt: m.fulfilled_at || '', note: m.note || '' }, { headers });
     }
 
     return Response.json({ error: 'Method not allowed' }, { status: 405 });
