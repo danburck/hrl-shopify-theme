@@ -14,8 +14,10 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 button,input,textarea{font:inherit;color:inherit}
 .mode{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--y);color:#101010;white-space:nowrap}
 .mode.live{background:#29d17a}
-main{max-width:1200px;margin:0 auto;padding:18px max(3vw,14px) 60px}
+main{margin:0 auto;padding:18px max(3vw,14px) 60px}
 .wrap{max-width:1000px;margin:0 auto}
+.wrap.wide{max-width:none}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px;align-items:start}.lgrid>.card{margin:0!important}
 .head{display:flex;align-items:center;gap:10px;margin:4px 0 16px;flex-wrap:wrap}
 .head h1{font-size:20px;margin:0;color:var(--strong);font-weight:700}
 .head .sp{flex:1}
@@ -112,7 +114,7 @@ body{background:#0c0c0c;height:100vh;overflow:hidden}
 .rail .me{width:24px;height:24px;border-radius:6px;background:#2e2e2e;color:var(--y);font-weight:800;font-size:9px;display:grid;place-items:center;flex:none}
 .tip{display:none}
 .panel{background:var(--bg);margin:8px 8px 8px 0;border-radius:16px;overflow:auto;position:relative}
-.ptop{display:flex;align-items:center;gap:10px;padding:14px max(3vw,14px) 0;position:relative;z-index:3;max-width:1200px;margin:0 auto}
+.ptop{display:flex;align-items:center;gap:10px;padding:14px max(3vw,14px) 0;position:relative;z-index:3;margin:0 auto}
 .ptop .ttl{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--strong);font-size:14px}
 .ptop .ttl svg{width:18px;height:18px}
 .ptop .sp{flex:1}
@@ -144,8 +146,10 @@ code.url{flex:1;background:#f7f7f7;border:1px solid var(--line);border-radius:8p
 .zone{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
 aside>.card+.card{margin-top:14px}
 .lbl+.lbl{margin-top:14px}
-.rail .sub{display:flex;flex-direction:column;gap:2px}
-.rail .sub a.it{height:28px;padding-left:38px;font-weight:500;color:#b5b5b5}
+.rail>*{flex-shrink:0}
+.rail .sub{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}
+.rail .sub[hidden]{display:none}
+.rail .sub a.it{height:30px;padding-left:38px;font-weight:500;color:#b5b5b5}
 .rail .sub a.it[aria-current=page]{color:#fff}
 .rail hr{border:0;border-top:1px solid #262626;margin:8px 6px;width:auto}
 @media(max-width:900px){.ggrid,.row4{grid-template-columns:1fr 1fr}.zone{grid-template-columns:1fr 1fr}.zone>div:first-child{grid-column:1/-1}}
@@ -530,12 +534,12 @@ function labelsPage() {
   const list = labelOrders();
   const w = S.shop?.settings?.products?.seeker?.weight || 0.2;
   const snd = S.shop?.settings?.shipping?.sender;
-  $('main').innerHTML = `<div class="wrap">
+  $('main').innerHTML = `<div class="wrap wide">
   <div class="head"><h1>Shipping labels</h1><span class="sp"></span>
     ${list.length ? `<button class="btn" id="csv">Download CSV</button><button class="btn" id="print">Print address sheet</button>` : ''}
     <a class="btn pri" href="${DHL_ONLINE}" target="_blank" rel="noopener">Open DHL Online-Frankierung</a></div>
   <p class="sub">Every paid order that still needs shipping, with the fields DHL asks for. Click a field to copy it, buy the label at DHL, then paste the tracking number here.</p>
-  ${list.length ? list.map((o) => {
+  ${list.length ? '<div class="lgrid">' + list.map((o) => {
     const a = o.address, [street, no] = splitStreet(a.line1), intl = a.country !== 'DE';
     const kg = (w * o.quantity).toFixed(2).replace('.', ',');
     return `<section class="card pad lbl" data-o="${esc(o.id)}">
@@ -556,7 +560,7 @@ function labelsPage() {
         <button class="btn pri" type="submit">Mark as shipped</button>
       </form>
     </section>`;
-  }).join('') : '<div class="card"><p class="empty">No labels to make. Every shipping order is sent.</p></div>'}
+  }).join('') + '</div>' : '<div class="card"><p class="empty">No labels to make. Every shipping order is sent.</p></div>'}
   ${snd ? `<p class="hint" style="text-align:left">Sender on labels: ${esc([snd.name, snd.street, `${snd.zip} ${snd.city}`].join(', '))} · <a href="#settings/shipping">change</a></p>` : ''}
   </div>`;
   wireCopy();
