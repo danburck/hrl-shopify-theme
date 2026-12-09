@@ -1252,6 +1252,18 @@ a.product-page__cta {
   text-decoration: none;
 }
 
+/* Secondary button: the 3D view */
+.product-page__cta--ghost {
+  margin-top: 0;
+  background: transparent;
+  color: var(--color-yellow);
+}
+
+.product-page__cta--ghost:hover {
+  background: var(--color-yellow);
+  color: var(--color-black);
+}
+
 .product-page__cta:disabled {
   opacity: 0.35;
   cursor: default;
