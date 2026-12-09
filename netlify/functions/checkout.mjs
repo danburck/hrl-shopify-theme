@@ -78,7 +78,8 @@ export default async (req) => {
           footer: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.',
         },
       },
-      metadata: { handle, delivery: pickup ? 'pickup' : 'ship' },
+      metadata: { shop: 'hrl', handle, delivery: pickup ? 'pickup' : 'ship' },
+      payment_intent_data: { metadata: { shop: 'hrl', handle, delivery: pickup ? 'pickup' : 'ship' } },
       return_url: `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     });
     return Response.json({ clientSecret: session.client_secret, publishableKey });

@@ -42,3 +42,15 @@ Status on 9 Dec 2026. Shopify is charged next on **11 Jan 2027**, so all of this
    by itself within about an hour.
 7. **Close Shopify**, only after the site has been live on Netlify for a day. Settings → Plan →
    Deactivate store. Do it before 11 Jan 2027.
+
+## Orders admin (/admin)
+
+`/admin` lists the shop's orders from Stripe, like Shopify's Orders page: tiles (to fulfil, revenue, caps
+sold and left), tabs (Unfulfilled, Fulfilled, Pickup, Refunded), search, and an order panel with the
+address to copy for the DHL label, "Mark as shipped / picked up" with a tracking number, an email-the-customer
+button and links to the invoice and to Stripe for refunds. Fulfilment is saved on the payment's metadata in Stripe.
+
+- Set `ADMIN_PASSWORD` in Netlify (all scopes). Until then `/admin` stays locked. Log in with any username.
+- Optional: `STOCK_START` (caps available at launch, default 49) and `STRIPE_ADMIN_KEY`, a restricted key
+  (read: Checkout Sessions, Customers, Invoices, Charges, Balance; write: PaymentIntents) used instead of the
+  checkout key.
