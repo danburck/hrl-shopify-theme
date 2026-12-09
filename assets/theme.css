@@ -258,7 +258,7 @@ ul, ol {
 }
 
 .site-header__logo-img {
-  height: 41px; /* 26px × 1.58313853 */
+  height: 34px; /* same as the Caps page (28px on phones, below) */
   width: auto;
   display: block;
 }
@@ -2221,3 +2221,6 @@ a.product-page__cta {
   .page-journal-club__title     { font-size: 44px; }
   .page-journal-club__body      { padding-inline: 20px; }
 }
+
+/* Logo size on phones, same as the Caps page */
+@media (max-width: 700px) { .site-header__logo-img { height: 28px; } }
