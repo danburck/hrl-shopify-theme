@@ -20,6 +20,10 @@
 /pages/cancellation-rights /cancellation-rights  301
 /pages/*                   /                     301
 
+# The 3D cap page is the Caps page now
+/seeker/3d                 /caps                 301
+/seeker/3d/                /caps                 301
+
 /products/seeker           /seeker               301
 /products/*                /caps                 301
 /collections/*             /caps                 301

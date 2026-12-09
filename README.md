@@ -23,7 +23,7 @@ Netlify runs `npm run build` and publishes `dist/` (see `netlify.toml`).
 | Checkout page | `site/static/checkout/`, `assets/checkout.js`, `assets/checkout.css` |
 | Checkout API (prices, shipping rates, invoice footer) | `netlify/functions/checkout.mjs` |
 | Right of withdrawal form | `netlify/functions/withdraw.mjs` |
-| The cap in 3D (unlinked) | `site/static/seeker/3d/` |
+| Caps page (the cap in 3D) | `site/static/caps/` |
 | Page content | `sections/*.liquid` |
 | Header, footer, nav | `snippets/*.liquid`, `layout/theme.liquid` |
 | Styles and scripts | `assets/theme.css`, `assets/theme.js` |

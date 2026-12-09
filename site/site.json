@@ -34,11 +34,6 @@
       "suffix": "the-drop"
     },
     {
-      "path": "/caps",
-      "section": "main-collection",
-      "title": "Caps"
-    },
-    {
       "path": "/faq",
       "section": "page-faq",
       "title": "FAQ"

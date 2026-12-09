@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>SEEKER in 3D | Hyper Real Love</title>
-<link rel="canonical" href="/seeker">
+<title>Caps | Hyper Real Love</title>
+<meta name="description" content="SEEKER, the Hyper Real Love Journal Club cap. 100% organic cotton, made in Portugal. €65.">
+<link rel="canonical" href="https://hyperreallove.com/caps">
 <link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="./proto.css">
+<link rel="stylesheet" href="/caps/proto.css">
 <style>
   body { overflow: hidden; }
-  .stage { position: relative; height: 100svh; background: #121208 url(./green-haze.webp) center/cover no-repeat; }
+  .stage { position: relative; height: 100svh; background: #121208 url(/caps/green-haze.webp) center/cover no-repeat; }
   .stage::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,16,16,.5), rgba(16,16,16,0) 35%, rgba(16,16,16,0) 60%, rgba(16,16,16,.8)); }
   .word { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(120px, 22vw, 340px)/1 var(--title); text-transform: uppercase; color: rgba(255,251,41,.08); letter-spacing: -.02em; will-change: transform; user-select: none; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
@@ -31,7 +31,7 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
 <body>
-<header class="p-header"><a href="/"><img src="./HRL_logo.svg" alt="Hyper Real Love"></a><a class="p-blurb" href="/manifesto" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" aria-hidden="true" draggable="false"></a><nav><a href="/journal-club">Journal Club</a><a href="/seeker">Back to the cap</a></nav></header>
+<header class="p-header"><a href="/"><img src="/caps/HRL_logo.svg" alt="Hyper Real Love"></a><a class="p-blurb" href="/manifesto" aria-label="Manifesto"><img src="/assets/yellow_blurb.svg" alt="" aria-hidden="true" draggable="false"></a><nav><a href="/journal-club">Journal Club</a><a href="/seeker">Photos</a></nav></header>
 <main class="stage">
   <div class="word" id="word">Seeker</div>
   <canvas id="c" aria-label="The SEEKER cap. Drag to turn it."></canvas>
@@ -50,7 +50,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50); camera.position.set(0, 0, 4.2);
 
-const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = './cap-photo.webp'; });
+const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = '/caps/cap-photo.webp'; });
 const aspect = img.width / img.height;
 
 /* Depth from the photo alone: the cap's outline gives the shape. Distance from the edge becomes height,
