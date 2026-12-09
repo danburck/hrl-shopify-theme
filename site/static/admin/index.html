@@ -12,12 +12,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 button,input,textarea{font:inherit;color:inherit}
-.top{background:#101010;color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);position:sticky;top:0;z-index:5}
-.top .logo{color:var(--y);font-weight:800;font-size:19px;letter-spacing:.02em}
 .mode{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--y);color:#101010;white-space:nowrap}
 .mode.live{background:#29d17a}
-.top .sp{flex:1}
-.top button{background:#2b2b2b;color:#fff;border:0;border-radius:8px;min-height:32px;padding:0 12px;cursor:pointer}
 main{max-width:1200px;margin:0 auto;padding:18px max(3vw,14px) 60px}
 .wrap{max-width:1000px;margin:0 auto}
 .head{display:flex;align-items:center;gap:10px;margin:4px 0 16px;flex-wrap:wrap}
@@ -99,13 +95,26 @@ textarea.field{min-height:64px;resize:vertical}
 .toast.on{opacity:1}
 .wd{background:var(--refbg);color:var(--ref);border-radius:10px;padding:10px 12px;margin-bottom:14px}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 52px)}
-.nav{background:#ebebeb;padding:12px 10px;border-right:1px solid #e0e0e0}
-.nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--ink);font-weight:600;margin-bottom:2px}
-.nav a:hover{background:#e0e0e0;text-decoration:none}
-.nav a[aria-current=page]{background:#fff;color:var(--strong);box-shadow:0 1px 0 rgba(0,0,0,.06)}
-.nav svg{width:18px;height:18px;flex:none}
-.nav .cnt{margin-left:auto;background:var(--openbg);color:var(--open);border-radius:99px;padding:0 7px;font-size:12px}
+body{background:#0c0c0c;height:100vh;overflow:hidden}
+.app{display:grid;grid-template-columns:64px minmax(0,1fr);height:100vh}
+.rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 12px}
+.rail .logo{color:var(--y);font-weight:800;font-size:15px;letter-spacing:.02em;margin:2px 0 14px;text-decoration:none!important}
+.rail a.it{position:relative;width:40px;height:36px;display:grid;place-items:center;border-radius:10px;color:#b5b5b5}
+.rail a.it:hover{background:#1f1f1f;color:#fff;text-decoration:none}
+.rail a.it[aria-current=page]{background:#2e2e2e;color:#fff}
+.rail svg{width:20px;height:20px}
+.rail .cnt{position:absolute;top:2px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--y);color:#101010;font-size:10.5px;font-weight:700;line-height:16px;text-align:center}
+.rail hr{width:22px;border:0;border-top:1px solid #333;margin:6px 0}
+.rail .sp{flex:1}
+.rail .me{width:32px;height:32px;border-radius:8px;background:#2e2e2e;color:var(--y);font-weight:800;font-size:10.5px;display:grid;place-items:center}
+.tip{position:absolute;left:48px;top:50%;transform:translateY(-50%);background:#303030;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:40}
+.rail a.it:hover .tip,.rail a.it:focus-visible .tip{opacity:1}
+.panel{background:var(--bg);margin:8px 8px 8px 0;border-radius:16px;overflow:auto;position:relative}
+.ptop{display:flex;align-items:center;gap:10px;padding:14px max(3vw,14px) 0;position:relative;z-index:3;max-width:1200px;margin:0 auto}
+.ptop .ttl{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--strong);font-size:14px}
+.ptop .ttl svg{width:18px;height:18px}
+.ptop .sp{flex:1}
+.ptop button{background:#fff;border:0;border-radius:8px;min-height:30px;padding:0 12px;cursor:pointer;font-weight:600;box-shadow:0 0 0 1px #d4d4d4,0 1px 0 #d4d4d4}
 main{width:100%}
 .sop h2{font-size:15px;margin:0 0 4px;color:var(--strong)}
 .sop .lead{color:var(--soft);margin:0 0 12px}
@@ -116,19 +125,24 @@ main{width:100%}
 .tag.me{background:var(--y);color:#101010}
 .mailtbl td{white-space:normal;vertical-align:top}
 pre.tpl{background:#f7f7f7;border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
-@media(max-width:760px){.app{grid-template-columns:1fr}.nav{display:flex;gap:6px;border-right:0;border-bottom:1px solid #e0e0e0;padding:8px}.nav a{margin:0}}
+@media(max-width:560px){.app{grid-template-columns:52px minmax(0,1fr)}.panel{margin:6px 6px 6px 0;border-radius:12px}.tip{display:none}}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip div:nth-child(3){border-right:0}.strip div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media(max-width:560px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div{border-right:0!important;border-bottom:1px solid var(--line)}.sum{grid-template-columns:80px minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" href="#">HRL</a><span>Admin</span><span class="mode" id="mode">…</span><span class="sp"></span><button id="refresh">Refresh</button></header>
 <div class="app">
-<nav class="nav" aria-label="Admin">
-  <a href="#" id="nav-home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z"/></svg>Home</a>
-  <a href="#orders" id="nav-orders"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h12v12H4zM4 8h12M8 8v8"/></svg>Orders<span class="cnt" id="nav-cnt" hidden></span></a>
+<nav class="rail" aria-label="Admin">
+  <a class="logo" href="#" aria-label="HRL admin home">HRL</a>
+  <a class="it" href="#" id="nav-home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 9 10 3.8 16.5 9v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 13.5h5"/></svg><span class="tip">Home</span></a>
+  <a class="it" href="#orders" id="nav-orders"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 11.5 5.2 5a1.5 1.5 0 0 1 1.4-1h6.8a1.5 1.5 0 0 1 1.4 1l1.7 6.5V15a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3.5 15z"/><path d="M3.5 11.5h3.8l.9 1.7h3.6l.9-1.7h3.8"/></svg><span class="cnt" id="nav-cnt" hidden></span><span class="tip">Orders</span></a>
+  <span class="sp"></span>
+  <span class="me" title="Hyper Real Love">HRL</span>
 </nav>
-<main id="main"><p class="empty">Loading…</p></main>
+<div class="panel" id="panel">
+  <div class="ptop"><span class="sp"></span><span class="mode" id="mode">…</span><button id="refresh">Refresh</button></div>
+  <main id="main"><p class="empty">Loading…</p></main>
+</div>
 </div>
 <div class="modal" id="modal"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -179,7 +193,7 @@ function route(keepScroll) {
   $('nav-orders').toggleAttribute('aria-current', page === 'orders'); if (page === 'orders') $('nav-orders').setAttribute('aria-current', 'page');
   const n = S.stats.toFulfil || 0; $('nav-cnt').hidden = !n; $('nav-cnt').textContent = n;
   document.title = (page === 'home' ? 'Home' : o ? label(o) : 'Orders') + ' · HRL admin';
-  if (!keepScroll) window.scrollTo(0, 0);
+  if (!keepScroll) $('panel').scrollTo(0, 0);
 }
 addEventListener('hashchange', () => route());
 
