@@ -23,6 +23,10 @@
 # The 3D cap page is the Caps page now
 /seeker/3d                 /caps                 301
 /seeker/3d/                /caps                 301
+# One URL per cap on the Caps page (same page, the cap in front follows the URL)
+/caps/seeker               /caps/index.html      200
+/caps/preacher             /caps/index.html      200
+/caps/observer             /caps/index.html      200
 
 /products/seeker           /seeker               301
 /products/*                /caps                 301

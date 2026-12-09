@@ -20,6 +20,24 @@ export const DEFAULTS = {
       maxPerOrder: 5,
       weight: 0.2, // kg, for the DHL labels
     },
+    preacher: {
+      title: 'PREACHER',
+      description: 'Cream cap. 100% organic cotton, red HRL embroidery on the front, red "why rush?" on the back. Made in Portugal, designed in Berlin.',
+      price: 6500,
+      status: 'soldout',
+      stockStart: 0,
+      maxPerOrder: 5,
+      weight: 0.2,
+    },
+    observer: {
+      title: 'OBSERVER',
+      description: 'Cream cap. 100% organic cotton, black HYPER REAL LOVE embroidery on the front, black "why rush?" on the back. Made in Portugal, designed in Berlin.',
+      price: 6500,
+      status: 'soldout',
+      stockStart: 0,
+      maxPerOrder: 5,
+      weight: 0.2,
+    },
   },
   shipping: {
     de: { amount: 455, min: 1, max: 3 },
