@@ -2,7 +2,7 @@
 
 Source for **hyperreallove.com**. The pages are the original Liquid sections and
 snippets from the custom Shopify theme, rendered to static HTML and hosted on Netlify.
-Caps are sold through Stripe Payment Links.
+Caps are sold through our own checkout page (`/checkout`) on Stripe, with a receipt and an invoice sent automatically.
 
 ## Build
 
@@ -19,7 +19,11 @@ Netlify runs `npm run build` and publishes `dist/` (see `netlify.toml`).
 | What | Where |
 |------|-------|
 | Page list, URLs and titles | `site/site.json` → `pages` |
-| Product (price, images, text, Stripe Payment Link) | `site/site.json` → `products` |
+| Product (price, images, text) | `site/site.json` → `products` |
+| Checkout page | `site/static/checkout/`, `assets/checkout.js`, `assets/checkout.css` |
+| Checkout API (prices, shipping rates, invoice footer) | `netlify/functions/checkout.mjs` |
+| Right of withdrawal form | `netlify/functions/withdraw.mjs` |
+| The cap in 3D (unlinked) | `site/static/seeker/3d/` |
 | Page content | `sections/*.liquid` |
 | Header, footer, nav | `snippets/*.liquid`, `layout/theme.liquid` |
 | Styles and scripts | `assets/theme.css`, `assets/theme.js` |
@@ -35,5 +39,9 @@ Netlify runs `npm run build` and publishes `dist/` (see `netlify.toml`).
 
 ### Selling the cap
 
-The **Buy Now** button links to `payment_link` in `site/site.json`. While that is
-empty, or `available` is `false`, the page shows **Sold Out** instead.
+**Buy Now** goes to `/checkout`. The Netlify function `checkout.mjs` creates a Stripe Checkout
+Session (price, shipping or pickup, invoice with the § 19 UStG footer) and the page shows Stripe's
+payment form in the site's own layout. It needs two Netlify environment variables:
+`STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY`. Test keys show test mode; live keys take real money.
+
+Going live: see `GO-LIVE.md`.
