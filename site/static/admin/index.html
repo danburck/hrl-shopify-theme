@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Orders · HRL admin</title>
+<title>HRL admin</title>
 <link rel="icon" href="/favicon.ico">
 <style>
 :root{--bg:#f1f1f1;--card:#fff;--ink:#303030;--strong:#101010;--soft:#616161;--line:#ebebeb;--y:#fffb29;--grey:#e3e3e3;--open:#5e4200;--openbg:#ffeb78;--ref:#8e1f0b;--refbg:#fedad9;--link:#005bd3}
@@ -99,13 +99,37 @@ textarea.field{min-height:64px;resize:vertical}
 .toast.on{opacity:1}
 .wd{background:var(--refbg);color:var(--ref);border-radius:10px;padding:10px 12px;margin-bottom:14px}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 52px)}
+.nav{background:#ebebeb;padding:12px 10px;border-right:1px solid #e0e0e0}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.nav a:hover{background:#e0e0e0;text-decoration:none}
+.nav a[aria-current=page]{background:#fff;color:var(--strong);box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.nav svg{width:18px;height:18px;flex:none}
+.nav .cnt{margin-left:auto;background:var(--openbg);color:var(--open);border-radius:99px;padding:0 7px;font-size:12px}
+main{width:100%}
+.sop h2{font-size:15px;margin:0 0 4px;color:var(--strong)}
+.sop .lead{color:var(--soft);margin:0 0 12px}
+.flow{overflow-x:auto}.flow svg{display:block;min-width:760px;width:100%;height:auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.steps ol{margin:6px 0 0;padding-left:20px}.steps li{margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:8px;background:#cdfee1;color:#0c5132;white-space:nowrap}
+.tag.me{background:var(--y);color:#101010}
+.mailtbl td{white-space:normal;vertical-align:top}
+pre.tpl{background:#f7f7f7;border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
+@media(max-width:760px){.app{grid-template-columns:1fr}.nav{display:flex;gap:6px;border-right:0;border-bottom:1px solid #e0e0e0;padding:8px}.nav a{margin:0}}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip div:nth-child(3){border-right:0}.strip div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media(max-width:560px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div{border-right:0!important;border-bottom:1px solid var(--line)}.sum{grid-template-columns:80px minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
 <header class="top"><a class="logo" href="#">HRL</a><span>Admin</span><span class="mode" id="mode">…</span><span class="sp"></span><button id="refresh">Refresh</button></header>
-<main id="main"><p class="empty">Loading orders…</p></main>
+<div class="app">
+<nav class="nav" aria-label="Admin">
+  <a href="#" id="nav-home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#orders" id="nav-orders"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h12v12H4zM4 8h12M8 8v8"/></svg>Orders<span class="cnt" id="nav-cnt" hidden></span></a>
+</nav>
+<main id="main"><p class="empty">Loading…</p></main>
+</div>
 <div class="modal" id="modal"></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -148,11 +172,103 @@ async function post(body) {
 
 function route(keepScroll) {
   const id = location.hash.slice(1);
-  const o = id && S.orders.find((x) => x.id === id);
-  if (o) orderPage(o); else listPage();
+  const o = id && id !== 'orders' && S.orders.find((x) => x.id === id);
+  const page = o || id === 'orders' ? 'orders' : 'home';
+  if (o) orderPage(o); else if (page === 'orders') listPage(); else homePage();
+  $('nav-home').toggleAttribute('aria-current', page === 'home'); if (page === 'home') $('nav-home').setAttribute('aria-current', 'page');
+  $('nav-orders').toggleAttribute('aria-current', page === 'orders'); if (page === 'orders') $('nav-orders').setAttribute('aria-current', 'page');
+  const n = S.stats.toFulfil || 0; $('nav-cnt').hidden = !n; $('nav-cnt').textContent = n;
+  document.title = (page === 'home' ? 'Home' : o ? label(o) : 'Orders') + ' · HRL admin';
   if (!keepScroll) window.scrollTo(0, 0);
 }
 addEventListener('hashchange', () => route());
+
+/* ---------- home: SOPs ---------- */
+function flowSvg() {
+  const W = 1000, LH = 104, LX = 104, CW = 178, lanes = ['Customer', 'Automatic', 'You'];
+  const nodes = [
+    ['buy', 0, 0, ['Clicks Buy Now', 'on /seeker']],
+    ['pay', 0, 1, ['Checkout: email,', 'ship or pickup, pays']],
+    ['kit', 1, 1, ['Kit newsletter', 'sign-up (if ticked)']],
+    ['stripe', 1, 2, ['Stripe charges card,', 'makes the invoice']],
+    ['thx', 0, 2, ['Thank-you page', '"order is in"']],
+    ['mail', 1, 3, ['Stripe emails receipt', '+ invoice PDF']],
+    ['inbox', 0, 3, ['Receipt + invoice', 'in their inbox']],
+    ['you', 2, 3, ['New-payment email,', 'order in Admin'], 1],
+    ['ship', 2, 4, ['Pack + DHL label,', 'or set pickup date'], 1],
+    ['tell', 0, 4, ['Gets tracking or', 'pickup details'], 2],
+  ];
+  const N = {};
+  nodes.forEach(([id, l, c, t, me]) => { N[id] = { x: LX + c * CW + 6, y: 8 + l * LH + 18, w: CW - 12, h: 58, t, me }; });
+  const R = (n) => [n.x + n.w, n.y + n.h / 2], L = (n) => [n.x, n.y + n.h / 2], T = (n) => [n.x + n.w / 2, n.y], B = (n) => [n.x + n.w / 2, n.y + n.h];
+  const edges = [[R(N.buy), L(N.pay)], [B(N.pay), T(N.kit), 'if ticked', 1], [[N.pay.x + N.pay.w, N.pay.y + N.pay.h - 10], [N.stripe.x, N.stripe.y + 12], 'pays'],
+    [T(N.stripe), B(N.thx), 'redirect'], [R(N.stripe), L(N.mail)], [T(N.mail), B(N.inbox), 'email'], [B(N.mail), T(N.you), 'email'], [R(N.you), L(N.ship)],
+    [T(N.ship), B(N.tell), 'your email', 2]];
+  let s = `<svg viewBox="0 0 ${W} ${8 + LH * 3}" role="img" aria-label="Order flow: the customer pays at checkout, Stripe charges the card and emails receipt and invoice, you get an email and see the order in Admin, then ship or arrange pickup and email the customer.">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#616161"/></marker></defs>`;
+  lanes.forEach((n, i) => { s += `<rect x="0" y="${8 + i * LH}" width="${W}" height="${LH - 6}" rx="10" fill="${i === 2 ? '#fffde0' : '#f7f7f7'}"/><text x="14" y="${8 + i * LH + LH / 2}" fill="#303030" font-size="13" font-weight="700" dominant-baseline="middle">${n}</text>`; });
+  edges.forEach(([a, b, lab, d]) => {
+    s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#616161" stroke-width="1.5" ${d ? 'stroke-dasharray="5 4"' : ''} marker-end="url(#ar)"/>`;
+    if (lab) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, v = Math.abs(a[0] - b[0]) < 4; s += `<text x="${v ? mx + 6 : mx}" y="${v ? my + 4 : my - 6}" fill="#616161" font-size="11.5" text-anchor="${v ? 'start' : 'middle'}">${lab}</text>`; }
+  });
+  Object.values(N).forEach((n) => {
+    s += `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="${n.me === 1 ? '#fffb29' : '#fff'}" stroke="${n.me ? '#101010' : '#d4d4d4'}"/>`;
+    n.t.forEach((t, i) => { s += `<text x="${n.x + n.w / 2}" y="${n.y + 24 + i * 17}" fill="#101010" font-size="12.5" text-anchor="middle" ${i ? '' : 'font-weight="700"'}>${esc(t)}</text>`; });
+  });
+  return s + '</svg>';
+}
+
+function homePage() {
+  const st = S.stats, n = st.toFulfil || 0;
+  const mails = [
+    ['Payment receipt + invoice PDF', 'Customer', 'Stripe, automatic', 'Right after payment'],
+    ['New payment', 'You', 'Stripe, automatic', 'Right after payment'],
+    ['Newsletter confirmation', 'Customer', 'Kit, automatic', 'Only if they ticked the box'],
+    ['Shipping or pickup details', 'Customer', 'You, from the order page', 'When you ship or set a date'],
+    ['Refund receipt', 'Customer', 'Stripe, automatic', 'When you click Refund'],
+    ['Withdrawal receipt + copy to info@', 'Customer and you', 'The site, via Resend', 'When someone uses /withdraw'],
+  ];
+  $('main').innerHTML = `<div class="wrap">
+  <div class="head"><h1>Home</h1></div>
+  <a class="card pad" href="#orders" style="display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin-bottom:14px">
+    <span class="ch"><span class="ico ${n ? 'open' : ''}">${n ? '○' : '✓'}</span>${n ? `${n} order${n === 1 ? '' : 's'} to fulfil` : 'No orders to fulfil'}</span>
+    <span style="flex:1"></span><span style="color:var(--soft)">${eur(st.revenueMonth)} this month · ${st.capsLeft ?? '–'} caps left</span><span aria-hidden="true">›</span></a>
+
+  <div class="head" style="margin-top:22px"><h1 style="font-size:17px">SOPs</h1></div>
+  <section class="card pad sop">
+    <h2>When an order comes in</h2>
+    <p class="lead">Stripe takes the money, makes the invoice and sends the receipt. You get an email, pack the cap and tell the buyer when it's on its way. Yellow steps are yours.</p>
+    <div class="flow">${flowSvg()}</div>
+  </section>
+
+  <section class="card pad sop">
+    <h2>Your routine</h2>
+    <div class="steps">
+      <div><b>Shipping (DHL Warenpost)</b><ol>
+        <li>Open the order under <a href="#orders">Orders</a> (Unfulfilled tab). Copy the address.</li>
+        <li>Buy a Warenpost label in DHL's Online-Frankierung.</li>
+        <li>Pack, label, drop at a post box or DHL shop within 2–5 business days.</li>
+        <li>Paste the tracking number and click <b>Mark as shipped</b>.</li>
+        <li>Click <b>Email tracking to customer</b> and send.</li></ol></div>
+      <div><b>Pickup</b><ol>
+        <li>Open the order. It says "Local pick up".</li>
+        <li>Click <b>Email pickup details</b>, fill in date and place (next Journal Club or HQ Kreuzberg), send.</li>
+        <li>Hand over the cap, then click <b>Mark as picked up</b>.</li></ol></div>
+      <div><b>Withdrawal and refund</b><ol>
+        <li>You get the withdrawal email at info@ (or they write to you). The order shows a red banner.</li>
+        <li>They post the cap back to Bouchéstr. 53 at their cost. You may wait for it.</li>
+        <li>Open the order, click <b>Refund</b> within 14 days of the withdrawal. Stripe emails the refund receipt.</li></ol></div>
+    </div>
+  </section>
+
+  <section class="card sop">
+    <div class="pad" style="padding-bottom:6px"><h2>Every email that goes out</h2></div>
+    <div class="scroll"><table class="mailtbl"><thead><tr><th>Email</th><th>To</th><th>Sent by</th><th>When</th></tr></thead><tbody>
+      ${mails.map((m) => `<tr style="cursor:default"><td><b>${m[0]}</b></td><td>${m[1]}</td><td>${m[2].startsWith('You') ? `<span class="tag me">${m[2]}</span>` : m[2]}</td><td>${m[3]}</td></tr>`).join('')}
+    </tbody></table></div>
+  </section>
+  </div>`;
+}
 
 /* ---------- list ---------- */
 function listPage() {
@@ -217,7 +333,7 @@ function orderPage(o) {
   const others = S.orders.filter((x) => x.email && x.email === o.email).length;
   const sd = `https://dashboard.stripe.com/${o.livemode ? '' : 'test/'}`;
   $('main').innerHTML = `<div class="wrap">
-  <div class="head"><button class="back" id="back" aria-label="Back to orders">‹</button><a class="crumb" href="#">Orders</a><span class="sp"></span>
+  <div class="head"><button class="back" id="back" aria-label="Back to orders">‹</button><a class="crumb" href="#orders">Orders</a><span class="sp"></span>
     ${left > 0 ? '<button class="btn" id="refund">Refund</button>' : ''}
     <div class="menu" id="menu"><button class="btn" id="more" aria-expanded="false">More actions ▾</button><div>
       <a href="${esc(mailto(o))}">Email customer</a>
@@ -279,7 +395,7 @@ function orderPage(o) {
     </aside>
   </div></div>`;
 
-  $('back').onclick = () => { location.hash = ''; };
+  $('back').onclick = () => { location.hash = 'orders'; };
   const menu = $('menu');
   $('more').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('on'); $('more').setAttribute('aria-expanded', menu.classList.contains('on')); };
   document.onclick = () => menu.classList.remove('on');
