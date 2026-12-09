@@ -1,42 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>SEEKER in 3D | Hyper Real Love</title>
-<link rel="canonical" href="/seeker">
-<link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="./proto.css">
+{% comment %}
+  SEEKER in 3D: the cap photo with real depth (three.js), inside the normal site header and footer.
+  Assets: site/static/seeker/3d/ (cap-photo.webp, green-haze.webp).
+{% endcomment %}
 <style>
-  body { overflow: hidden; }
-  .stage { position: relative; height: 100svh; background: #121208 url(./green-haze.webp) center/cover no-repeat; }
-  .stage::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,16,16,.5), rgba(16,16,16,0) 35%, rgba(16,16,16,0) 60%, rgba(16,16,16,.8)); }
-  .word { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(120px, 22vw, 340px)/1 var(--title); text-transform: uppercase; color: rgba(255,251,41,.08); letter-spacing: -.02em; will-change: transform; user-select: none; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
-  canvas:active { cursor: grabbing; }
-  .ui { position: absolute; left: 28px; right: 28px; bottom: 36px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; pointer-events: none; }
-  .ui > * { pointer-events: auto; }
-  .ui .p-title { font-size: clamp(44px, 7vw, 92px); }
-  .ui p { margin: 6px 0 0; font-size: 20px; color: #f4f1c6; max-width: 440px; }
-  .right { display: flex; align-items: center; gap: 18px; }
-  .hint { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 11px var(--title); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,251,41,.75); transition: opacity .4s; }
-  @media (max-width: 700px) { .right { width: 100%; justify-content: space-between; } }
+  .cap3d { position: relative; height: calc(100svh - var(--header-height)); min-height: 560px; background: #121208 url(/seeker/3d/green-haze.webp) center/cover no-repeat; overflow: hidden; }
+  .cap3d::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(16,16,16,1), rgba(16,16,16,0) 22%, rgba(16,16,16,0) 60%, rgba(16,16,16,.85)); }
+  .cap3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .cap3d canvas:active { cursor: grabbing; }
+  .cap3d__hint { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 11px var(--font-title); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,251,41,.75); transition: opacity .4s; pointer-events: none; }
+  .cap3d__ui { position: absolute; left: 20px; right: 20px; bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; pointer-events: none; }
+  .cap3d__ui > * { pointer-events: auto; }
+  .cap3d__title { font: 700 clamp(44px, 7vw, 92px)/.95 var(--font-title); text-transform: uppercase; letter-spacing: .02em; margin: 0; color: var(--color-yellow); }
+  .cap3d__ui p { margin: 6px 0 0; font: 20px/1.3 var(--font-body); color: #f4f1c6; max-width: 440px; }
+  .cap3d__right { display: flex; align-items: center; gap: 18px; }
+  .cap3d__price { font: 20px var(--font-body); color: var(--color-yellow); }
+  .cap3d__buy { display: inline-flex; align-items: center; justify-content: center; height: 54px; padding: 0 34px; border-radius: 12px; background: var(--color-yellow); color: var(--color-black); font: 700 16px var(--font-title); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; transition: transform .2s; }
+  .cap3d__buy:hover { transform: translateY(-2px); }
+  .cap3d__buy[aria-disabled=true] { opacity: .5; pointer-events: none; }
+  @media (max-width: 700px) { .cap3d__right { width: 100%; justify-content: space-between; } .cap3d__ui p { font-size: 17px; } }
 </style>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
-</head>
-<body>
-<header class="p-header"><a href="/"><img src="./HRL_logo.svg" alt="Hyper Real Love"></a><nav><a href="/journal-club">Journal Club</a><a href="/seeker">Back to the cap</a></nav></header>
-<main class="stage">
-  <div class="word" id="word">Seeker</div>
+<section class="cap3d" aria-label="SEEKER cap in 3D">
   <canvas id="c" aria-label="The SEEKER cap. Drag to turn it."></canvas>
-  <div class="hint" id="hint">Drag to turn it · on your phone, tilt it</div>
-  <div class="ui">
-    <div><h1 class="p-title">Seeker</h1><p>100% organic cotton, made in Portugal. White embroidery, “why rush?” on the back.</p></div>
-    <div class="right"><span class="p-price">€65,00</span><a class="p-buy" href="/checkout">Buy now</a></div>
+  <div class="cap3d__hint" id="hint">Drag to turn it · on your phone, tilt it</div>
+  <div class="cap3d__ui">
+    <div><h1 class="cap3d__title">Seeker</h1><p>100% organic cotton, made in Portugal. White embroidery, “why rush?” on the back.</p></div>
+    <div class="cap3d__right"><span class="cap3d__price" id="product-price">€65,00</span><a class="cap3d__buy" id="product-buy" href="/checkout">Buy now</a></div>
   </div>
-</main>
+</section>
+<script>
+  fetch('/api/product?handle=seeker').then(function (r) { return r.json(); }).then(function (p) {
+    if (p.price) document.getElementById('product-price').textContent = '€' + (p.price / 100).toFixed(2).replace('.', ',');
+    if (p.available === false) { var b = document.getElementById('product-buy'); b.textContent = 'Sold out'; b.setAttribute('aria-disabled', 'true'); b.removeAttribute('href'); }
+  }).catch(function () {});
+</script>
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -44,7 +42,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50); camera.position.set(0, 0, 4.2);
 
-const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = './cap-photo.webp'; });
+const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = '/seeker/3d/cap-photo.webp'; });
 const aspect = img.width / img.height;
 
 /* Depth from the photo alone: the cap's outline gives the shape. Distance from the edge becomes height,
@@ -88,7 +86,7 @@ shadow.position.set(0, -H / 2 - 0.06, -0.1); scene.add(shadow);
 
 /* Turning: follows the mouse, can be dragged, follows the phone's tilt, and breathes when left alone */
 const LIM = 0.62; let tx = 0, ty = 0, rx = 0, ry = 0, drag = null, last = performance.now();
-const hint = document.getElementById('hint'), word = document.getElementById('word');
+const hint = document.getElementById('hint');
 addEventListener('pointermove', (e) => { last = performance.now();
   if (drag) { ty = THREE.MathUtils.clamp(drag.ry + (e.clientX - drag.x) / 260, -LIM, LIM); tx = THREE.MathUtils.clamp(drag.rx + (e.clientY - drag.y) / 320, -0.4, 0.4); }
   else if (e.pointerType === 'mouse') { ty = (e.clientX / innerWidth - 0.5) * 2 * LIM * 0.8; tx = (e.clientY / innerHeight - 0.5) * 0.5; } });
@@ -97,16 +95,13 @@ addEventListener('pointerup', () => { drag = null; });
 addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; last = performance.now();
   ty = THREE.MathUtils.clamp(e.gamma / 40, -1, 1) * LIM; tx = THREE.MathUtils.clamp((e.beta - 45) / 60, -1, 1) * 0.35; });
 function resize() { const w = canvas.clientWidth, hh = canvas.clientHeight; renderer.setSize(w, hh, false); camera.aspect = w / hh;
-  camera.position.z = w < 700 ? 6.4 : 4.4; camera.position.y = w < 700 ? -0.55 : -0.14; camera.updateProjectionMatrix(); }
+  camera.position.z = w < 700 ? 6.4 : 4.4; camera.position.y = w < 700 ? -0.55 : -0.18; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 renderer.setAnimationLoop((t) => {
   if (performance.now() - last > 2500 && !drag) { ty = Math.sin(t / 1800) * 0.45; tx = Math.sin(t / 2300) * 0.12; }
   rx += (tx - rx) * 0.07; ry += (ty - ry) * 0.07;
   cap.rotation.set(rx, ry, 0); key.position.x = 2 - ry * 4;
   shadow.scale.x = 1 - Math.abs(ry) * 0.2;
-  word.style.transform = `translate(${-ry * 40}px, ${-rx * 30}px)`;
   renderer.render(scene, camera);
 });
 </script>
-</body>
-</html>

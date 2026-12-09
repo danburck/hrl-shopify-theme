@@ -109,6 +109,12 @@
       "title": "Thank you",
       "noindex": true,
       "content": "<p>Your order is in. You'll get a receipt and an invoice by email in a few minutes.</p>\n<p>Shipping orders leave within 2–5 business days. If you chose pickup, we'll email you the date and place.</p>\n<p>Questions? Write to <a href=\"mailto:info@hyperreallove.com\">info@hyperreallove.com</a>.</p>"
+    },
+    {
+      "path": "/seeker/3d",
+      "section": "page-seeker-3d",
+      "title": "SEEKER in 3D",
+      "noindex": true
     }
   ],
   "products": [
