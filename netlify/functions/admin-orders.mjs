@@ -4,6 +4,8 @@
  * GET  /admin/api/orders            -> { mode, stats, orders[] }
  * POST /admin/api/orders  { paymentIntent, status: "open"|"shipped"|"picked_up", tracking? }
  *      stores fulfilment on the payment's metadata in Stripe and returns the updated order.
+ * POST /admin/api/orders  { paymentIntent, action: "note", note }      private note, on the payment's metadata
+ * POST /admin/api/orders  { paymentIntent, action: "refund", amount }  refund in cents (to the card)
  *
  * Env: STRIPE_SECRET_KEY (or STRIPE_ADMIN_KEY, a restricted key with read access to Checkout Sessions,
  *      Customers, Invoices, Charges, Balance, and write access to PaymentIntents),
@@ -43,7 +45,11 @@ function toOrder(s) {
     email: s.customer_details?.email || cust?.email || '',
     name: ship?.name || s.customer_details?.name || cust?.name || '',
     phone: s.customer_details?.phone || '',
-    address: ship?.address || s.customer_details?.address || null,
+    address: ship?.address || null,
+    billing: s.customer_details?.address || null,
+    receiptUrl: charge?.receipt_url || null,
+    paidAt: charge?.created || s.created,
+    note: meta.note || '',
     delivery,
     shippingName: rate?.display_name || '',
     shippingAmount: s.shipping_cost?.amount_total || 0,
@@ -56,6 +62,7 @@ function toOrder(s) {
     fulfilment: STATUSES.includes(meta.fulfilment) ? meta.fulfilment : 'open',
     tracking: meta.tracking || '',
     fulfilledAt: meta.fulfilled_at || '',
+    refundedAt: meta.refunded_at || '',
     withdrawalAt: cust?.metadata?.withdrawal_received_at || '',
     withdrawalItems: cust?.metadata?.withdrawal_items || '',
     customerId: cust?.id || null,
@@ -119,10 +126,10 @@ export default async (req) => {
     if (req.method === 'POST') {
       const body = await req.json().catch(() => ({}));
       const status = String(body.status || '');
-      if (!/^pi_[A-Za-z0-9]+$/.test(String(body.paymentIntent || '')) || !STATUSES.includes(status)) {
+      const action = String(body.action || 'fulfil');
+      if (!/^pi_[A-Za-z0-9]+$/.test(String(body.paymentIntent || '')) || (action === 'fulfil' && !STATUSES.includes(status)) || !['fulfil', 'note', 'refund'].includes(action)) {
         return Response.json({ error: 'Bad request' }, { status: 400 });
       }
-      const tracking = String(body.tracking || '').trim().slice(0, 200);
       const pi = await stripe.paymentIntents.retrieve(body.paymentIntent);
       if (pi.metadata?.shop !== 'hrl') {
         /* older test orders were made before the shop tag existed; allow them, but never touch other apps' payments */
@@ -134,6 +141,24 @@ export default async (req) => {
           }
         }
       }
+      if (action === 'note') {
+        const note = String(body.note || '').replace(/[\r\t]+/g, ' ').trim().slice(0, 490);
+        await stripe.paymentIntents.update(pi.id, { metadata: { note } });
+        return Response.json({ ok: true, paymentIntent: pi.id, note }, { headers });
+      }
+      if (action === 'refund') {
+        const charge = pi.latest_charge ? await stripe.charges.retrieve(pi.latest_charge) : null;
+        const left = charge ? charge.amount - charge.amount_refunded : 0;
+        const amount = Math.round(Number(body.amount));
+        if (!Number.isFinite(amount) || amount < 1 || amount > left) {
+          return Response.json({ error: `Refund must be between €0,01 and €${(left / 100).toFixed(2).replace('.', ',')}` }, { status: 400 });
+        }
+        await stripe.refunds.create({ payment_intent: pi.id, amount, reason: 'requested_by_customer' },
+          { idempotencyKey: `refund-${pi.id}-${charge.amount_refunded}-${amount}` });
+        await stripe.paymentIntents.update(pi.id, { metadata: { refunded_at: new Date().toISOString() } });
+        return Response.json({ ok: true, paymentIntent: pi.id, refunded: charge.amount_refunded + amount }, { headers });
+      }
+      const tracking = String(body.tracking || '').trim().slice(0, 200);
       await stripe.paymentIntents.update(pi.id, {
         metadata: {
           fulfilment: status,

@@ -5,273 +5,313 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Orders · HRL admin</title>
-<link rel="icon" href="/assets/favicon.ico">
+<link rel="icon" href="/favicon.ico">
 <style>
-:root{--bg:#f1f1f1;--card:#fff;--ink:#101010;--soft:#616161;--line:#e3e3e3;--y:#fffb29;--warn:#8e1f0b;--warnbg:#fee9e8;--okbg:#e4f4ea;--ok:#0c5132;--openbg:#fff1c2;--open:#5e4200;--grey:#ececec}
+:root{--bg:#f1f1f1;--card:#fff;--ink:#303030;--strong:#101010;--soft:#616161;--line:#ebebeb;--y:#fffb29;--grey:#e3e3e3;--open:#5e4200;--openbg:#ffeb78;--ref:#8e1f0b;--refbg:#fedad9;--link:#005bd3}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
-a{color:#005bd3}
-.top{background:#101010;color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px);position:sticky;top:0;z-index:5}
-.top img{height:26px}.top b{font-size:15px}
-.mode{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--y);color:#101010}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button,input,textarea{font:inherit;color:inherit}
+.top{background:#101010;color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);position:sticky;top:0;z-index:5}
+.top .logo{color:var(--y);font-weight:800;font-size:19px;letter-spacing:.02em}
+.mode{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--y);color:#101010;white-space:nowrap}
 .mode.live{background:#29d17a}
 .top .sp{flex:1}
-.top button{background:#2a2a2a;color:#fff;border:0;border-radius:8px;min-height:34px;padding:0 12px;font:inherit;cursor:pointer}
-main{max-width:1180px;margin:0 auto;padding:20px max(3vw,14px) 60px}
-h1{font-size:20px;margin:6px 0 16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
-.tile{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
-.tile span{display:block;color:var(--soft);font-size:13px}
-.tile strong{display:block;font-size:22px;margin-top:4px;white-space:nowrap}
-.tile.hl{background:var(--y)}
-.card{background:var(--card);border-radius:12px;box-shadow:0 1px 0 var(--line);overflow:hidden}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs button{border:0;background:none;font:inherit;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--soft)}
-.tabs button[aria-pressed=true]{background:var(--grey);color:var(--ink);font-weight:600}
-.bar input{margin-left:auto;min-height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:16px;width:min(260px,100%)}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;color:var(--soft);font-weight:600;background:#fafafa}
-tbody tr{cursor:pointer}tbody tr:hover{background:#f7f7f7}
-td.num{text-align:right}
-.b{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--grey);color:#303030;white-space:nowrap}
-.b::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7}
-.b.open{background:var(--openbg);color:var(--open)}.b.done{background:var(--grey)}.b.paid{background:var(--grey)}.b.ref{background:var(--warnbg);color:var(--warn)}.b.wd{background:var(--warnbg);color:var(--warn)}
-.empty{padding:40px;text-align:center;color:var(--soft)}
+.top button{background:#2b2b2b;color:#fff;border:0;border-radius:8px;min-height:32px;padding:0 12px;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:18px max(3vw,14px) 60px}
+.wrap{max-width:1000px;margin:0 auto}
+.head{display:flex;align-items:center;gap:10px;margin:4px 0 16px;flex-wrap:wrap}
+.head h1{font-size:20px;margin:0;color:var(--strong);font-weight:700}
+.head .sp{flex:1}
+.card{background:var(--card);border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.03);overflow:hidden}
+.card+.card{margin-top:14px}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:14px}
+.strip div{padding:14px 16px;border-right:1px solid var(--line)}
+.strip div:last-child{border-right:0}
+.strip span{display:block;font-weight:600;color:var(--strong);border-bottom:1px dashed #c9c9c9;width:max-content;max-width:100%}
+.strip b{display:block;font-size:16px;margin-top:4px;font-weight:600;white-space:nowrap}
+.strip .hl b{background:var(--y);padding:0 6px;border-radius:4px;width:max-content}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--soft);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--grey);color:var(--strong)}
+.search{flex:1;min-width:180px;min-height:34px;border:1px solid #c9c9c9;border-radius:8px;padding:0 10px 0 30px;font-size:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23616161' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='4.5'/%3E%3Cpath d='m9.5 9.5 3 3'/%3E%3C/svg%3E") 10px 50% no-repeat}
 .scroll{overflow-x:auto}
-.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:13px}
-/* drawer */
-.shade{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;z-index:9}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--bg);overflow-y:auto;z-index:10;transform:translateX(100%);transition:transform .18s}
-.open-d .shade{display:block}.open-d .drawer{transform:none}
-.dh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0}
-.dh h2{margin:0;font-size:17px;flex:1}
-.x{border:0;background:var(--grey);border-radius:8px;width:36px;height:36px;font-size:18px;cursor:pointer}
-.sec{background:#fff;border-radius:12px;margin:12px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
-.sec h3{margin:0 0 8px;font-size:14px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
-.muted{color:var(--soft)}
-.addr{white-space:pre-line;margin:0}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.btn{min-height:38px;padding:0 14px;border-radius:8px;border:1px solid #c9c9c9;background:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
-.btn.pri{background:#101010;color:#fff;border-color:#101010}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:12.5px;color:var(--soft);font-weight:600;background:#f7f7f7}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f7f7f7}
+td.num,th.num{text-align:right}
+td.ord{font-weight:650;color:var(--strong)}
+.b{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;padding:2px 9px;border-radius:8px;background:var(--grey);color:#303030;white-space:nowrap}
+.b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b.open{background:var(--openbg);color:var(--open)}.b.ref{background:var(--refbg);color:var(--ref)}
+.empty{padding:44px;text-align:center;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:13px}
+.back{border:0;background:var(--card);border-radius:8px;width:32px;height:32px;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.08);font-size:18px;line-height:1}
+.crumb{color:var(--soft);font-weight:600}
+.sub{color:var(--soft);margin:-10px 0 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.pad{padding:14px 16px}
+.ch{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--strong);font-size:14px}
+.ch .ico{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--grey);font-size:13px}
+.ch .ico.open{background:var(--openbg)}
+.inner{border:1px solid var(--line);border-radius:10px;margin-top:12px}
+.inner>div{padding:12px 14px}
+.inner>div+div{border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:12px}
+.thumb{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:#fff url(/seeker/3d/cap-photo.webp) center/88% no-repeat;flex:none}
+.item .n{flex:1;font-weight:600;color:var(--strong)}
+.qty{background:var(--grey);border-radius:6px;padding:0 6px}
+.fact{display:flex;gap:8px;align-items:center;margin:3px 0}
+.fact::before{content:"";width:12px;height:12px;border:1.6px solid var(--soft);border-radius:50%;flex:none}
+.sum{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px 12px}
+.sum .r{text-align:right;white-space:nowrap}
+.sum .t{font-weight:650;color:var(--strong)}
+.sum .neg{color:var(--ref)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 14px;border-top:1px solid var(--line)}
+.btn{min-height:32px;padding:0 12px;border-radius:8px;border:0;background:#fff;box-shadow:0 0 0 1px #d4d4d4,0 1px 0 #d4d4d4;font-weight:600;cursor:pointer;color:var(--strong);display:inline-flex;align-items:center;gap:6px;text-decoration:none!important;white-space:nowrap}
+.btn.pri{background:#303030;color:#fff;box-shadow:0 1px 0 #000}
 .btn:disabled{opacity:.5;cursor:default}
-.field{width:100%;min-height:40px;border:1px solid #c9c9c9;border-radius:8px;padding:0 10px;font:inherit;font-size:16px}
-.alert{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;margin:12px}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101010;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:20}
-@media(max-width:700px){.hide-s{display:none}}
+.field{width:100%;min-height:36px;border:1px solid #c9c9c9;border-radius:8px;padding:6px 10px;font-size:16px;background:#fff}
+textarea.field{min-height:64px;resize:vertical}
+.side h3{margin:0 0 8px;font-size:13.5px;color:var(--strong);display:flex;justify-content:space-between;align-items:center}
+.side .pad+.pad{border-top:1px solid var(--line)}
+.addr{white-space:pre-line;margin:0}
+.mini{border:0;background:none;color:var(--link);cursor:pointer;padding:0;font-weight:600;font-size:12.5px}
+.tl{position:relative;margin:14px 0 0 18px;padding-left:20px;border-left:2px solid var(--line)}
+.ev{position:relative;padding:6px 0;display:flex;justify-content:space-between;gap:12px}
+.ev::before{content:"";position:absolute;left:-26px;top:11px;width:10px;height:10px;border-radius:50%;background:#8a8a8a;border:2px solid var(--bg)}
+.ev time{color:var(--soft);white-space:nowrap}
+.day{color:var(--soft);font-weight:600;margin:12px 0 2px}
+.hint{color:var(--soft);font-size:12.5px;text-align:right;margin:6px 0 0}
+.menu{position:relative}
+.menu>div{position:absolute;right:0;top:38px;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16),0 0 0 1px rgba(0,0,0,.05);padding:6px;min-width:220px;display:none;z-index:6}
+.menu.on>div{display:block}
+.menu>div a,.menu>div button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;color:var(--strong);cursor:pointer;font-weight:500}
+.menu>div a:hover,.menu>div button:hover{background:#f1f1f1;text-decoration:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.modal>form{background:#fff;border-radius:14px;width:min(440px,100%);box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.modal h2{font-size:15px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line)}
+.modal .pad p{margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#101010;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
+.toast.on{opacity:1}
+.wd{background:var(--refbg);color:var(--ref);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip div:nth-child(3){border-right:0}.strip div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media(max-width:560px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div{border-right:0!important;border-bottom:1px solid var(--line)}.sum{grid-template-columns:80px minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
-<header class="top">
-  <img src="/assets/HRL_logo.svg" alt="HRL">
-  <b>Admin</b><span class="mode" id="mode">…</span>
-  <span class="sp"></span>
-  <button id="reload" type="button">Refresh</button>
-</header>
-
-<main>
-  <h1>Orders</h1>
-  <div class="tiles" id="tiles"></div>
-
-  <div class="card">
-    <div class="bar">
-      <div class="tabs" id="tabs"></div>
-      <input id="q" type="search" placeholder="Search name, email, order no." aria-label="Search orders">
-    </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th class="hide-s">Delivery</th><th class="num">Items</th><th class="num">Total</th><th>Payment</th><th>Fulfilment</th></tr></thead>
-        <tbody id="rows"><tr><td colspan="8" class="empty">Loading orders…</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-
-  <nav class="links" id="links"></nav>
-</main>
-
-<div class="shade" id="shade"></div>
-<aside class="drawer" id="drawer" aria-label="Order details"></aside>
+<header class="top"><a class="logo" href="#">HRL</a><span>Admin</span><span class="mode" id="mode">…</span><span class="sp"></span><button id="refresh">Refresh</button></header>
+<main id="main"><p class="empty">Loading orders…</p></main>
+<div class="modal" id="modal"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const eur = (c) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format((c || 0) / 100);
-const day = (t) => new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const time = (t) => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-const FUL = { open: ['Unfulfilled', 'open'], shipped: ['Shipped', 'done'], picked_up: ['Picked up', 'done'] };
-const PAY = { paid: ['Paid', 'paid'], refunded: ['Refunded', 'ref'], partially_refunded: ['Part refunded', 'ref'] };
-const TABS = [['all', 'All'], ['open', 'Unfulfilled'], ['done', 'Fulfilled'], ['pickup', 'Pickup'], ['refunded', 'Refunded']];
-let data = { orders: [] }, tab = 'open', q = '', current = null;
-try { tab = localStorage.getItem('hrl-admin-tab') || 'open'; } catch {}
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (c) => '€' + ((c || 0) / 100).toFixed(2).replace('.', ',');
+const ts = (v) => typeof v === 'number' ? v * 1000 : Date.parse(v);
+const dShort = (v) => { const d = new Date(ts(v)), now = new Date(); const t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? `Today at ${t}` : `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) })} at ${t}`; };
+const dLong = (v) => new Date(ts(v)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const tOnly = (v) => new Date(ts(v)).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const COUNTRY = { DE: 'Germany', AT: 'Austria', NL: 'Netherlands', FR: 'France', IT: 'Italy', ES: 'Spain', BE: 'Belgium', DK: 'Denmark', PL: 'Poland', SE: 'Sweden', PT: 'Portugal', IE: 'Ireland', CZ: 'Czechia', FI: 'Finland', LU: 'Luxembourg', GR: 'Greece', HU: 'Hungary' };
+const addr = (n, a) => a ? [n, a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.state, COUNTRY[a.country] || a.country].filter(Boolean).join('\n') : '';
+const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
+const S = { orders: [], stats: {}, mode: 'test', payout: null, tab: 'all', q: '' };
 
-const badge = (pair) => `<span class="b ${pair[1]}">${esc(pair[0])}</span>`;
-const orderNo = (o) => o.number || ('#' + o.id.slice(-6));
-const dash = (o) => `https://dashboard.stripe.com/${o.livemode ? '' : 'test/'}payments/${o.paymentIntent}`;
-const addrLines = (o) => {
-  const a = o.address || {};
-  return [o.name, a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.state, a.country].filter(Boolean).join('\n');
-};
+const label = (o) => o.number || '#' + o.id.slice(-8);
+const payB = (o) => o.payment === 'refunded' ? '<span class="b">Refunded</span>' : o.payment === 'partially_refunded' ? '<span class="b ref">Partially refunded</span>' : '<span class="b">Paid</span>';
+const fulB = (o) => o.fulfilment === 'open' ? '<span class="b open">Unfulfilled</span>' : '<span class="b">Fulfilled</span>';
+const method = (o) => o.delivery === 'pickup' ? 'Pickup' : `Shipping · ${esc(o.address?.country || '')}`;
 
-function filtered() {
-  const s = q.toLowerCase();
-  return data.orders.filter((o) => {
-    if (tab === 'open' && (o.fulfilment !== 'open' || o.payment === 'refunded')) return false;
-    if (tab === 'done' && o.fulfilment === 'open') return false;
-    if (tab === 'pickup' && o.delivery !== 'pickup') return false;
-    if (tab === 'refunded' && o.payment === 'paid') return false;
-    if (!s) return true;
-    return [o.name, o.email, o.number, o.id, o.tracking].some((v) => String(v || '').toLowerCase().includes(s));
-  });
-}
-
-function renderTabs() {
-  const count = (k) => { const keep = tab; tab = k; const n = filtered().length; tab = keep; return n; };
-  $('tabs').innerHTML = TABS.map(([k, label]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${label}${k === 'open' ? ` (${count('open')})` : ''}</button>`).join('');
-}
-
-function render() {
-  const st = data.stats || {};
-  $('tiles').innerHTML = [
-    ['To fulfil', st.toFulfil ?? '–', st.toFulfil > 0],
-    ['Revenue this month', eur(st.revenueMonth)],
-    ['Revenue all time', eur(st.revenueAll)],
-    ['Orders', st.orders ?? '–'],
-    ['Caps sold', st.capsSold ?? '–'],
-    ['Caps left', st.capsLeft ?? '–'],
-    ...(data.payout ? [['Balance (pending)', eur(data.payout.pending)]] : []),
-  ].map(([k, v, hl]) => `<div class="tile${hl ? ' hl' : ''}"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('');
-  renderTabs();
-  const list = filtered();
-  $('rows').innerHTML = list.length ? list.map((o) => `<tr data-id="${esc(o.id)}" tabindex="0">
-      <td><strong>${esc(orderNo(o))}</strong></td>
-      <td>${esc(day(o.created))} <span class="muted">${esc(time(o.created))}</span></td>
-      <td>${esc(o.name || o.email)} ${o.withdrawalAt ? badge(['Withdrawal', 'wd']) : ''}</td>
-      <td class="hide-s">${o.delivery === 'pickup' ? 'Pickup' : esc(o.address?.country ? 'Ship · ' + o.address.country : 'Ship')}</td>
-      <td class="num">${o.quantity}</td>
-      <td class="num">${esc(eur(o.total))}</td>
-      <td>${badge(PAY[o.payment])}</td>
-      <td>${badge(FUL[o.fulfilment])}</td></tr>`).join('')
-    : `<tr><td colspan="8" class="empty">${data.orders.length ? 'No orders in this view.' : 'No orders yet.'}</td></tr>`;
-  const mode = data.mode || 'test';
-  $('mode').textContent = mode === 'live' ? 'LIVE' : 'TEST MODE';
-  $('mode').className = 'mode ' + mode;
-  const sd = `https://dashboard.stripe.com/${mode === 'live' ? '' : 'test/'}`;
-  $('links').innerHTML = [
-    ['Stripe payments', sd + 'payments'], ['Customers', sd + 'customers'], ['Invoices', sd + 'invoices'],
-    ['Payouts', sd + 'payouts'], ['Kit subscribers', 'https://app.kit.com/subscribers'],
-    ['Netlify', 'https://app.netlify.com/'], ['Shopify export (Dropbox)', 'https://www.dropbox.com/home/HYPER%20REAL%20LOVE/shopify-export'],
-  ].map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('');
-  if (current) openOrder(current.id, true);
-}
-
-function mailBody(o) {
-  const first = (o.name || '').split(' ')[0] || 'there';
-  if (o.delivery === 'pickup') return `Hi ${first},\n\nyour SEEKER cap is ready. You can pick it up at: [date, time, place]\n\nWhy rush? See you there.\nHyper Real Love`;
-  return `Hi ${first},\n\nyour SEEKER cap is on its way. Track it here: https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${o.tracking || '[tracking number]'}\n\nWhy rush? Enjoy it.\nHyper Real Love`;
-}
-
-function openOrder(id, keepScroll) {
-  const o = data.orders.find((x) => x.id === id);
-  if (!o) return closeOrder();
-  current = o;
-  const pickup = o.delivery === 'pickup';
-  const subj = encodeURIComponent(pickup ? 'Your SEEKER cap is ready for pickup' : 'Your SEEKER cap is on its way');
-  const d = $('drawer');
-  const top = d.scrollTop;
-  d.innerHTML = `
-    <div class="dh"><h2>${esc(orderNo(o))}</h2>${badge(PAY[o.payment])} ${badge(FUL[o.fulfilment])}<button class="x" id="close" type="button" aria-label="Close">×</button></div>
-    ${o.withdrawalAt ? `<div class="alert"><strong>Withdrawal received</strong> ${esc(new Date(o.withdrawalAt).toLocaleString('en-GB'))}: ${esc(o.withdrawalItems || 'whole order')}. Refund within 14 days of this date, once the cap is back.</div>` : ''}
-    <div class="sec"><h3>${pickup ? 'Pickup' : 'Ship to'}</h3>
-      ${pickup ? `<p class="muted" style="margin:0">${esc(o.shippingName || 'Pickup')}</p>` : `<p class="addr">${esc(addrLines(o))}</p>
-      <div class="btns"><button class="btn" type="button" id="copyaddr">Copy address for the DHL label</button></div>`}
-    </div>
-    <div class="sec"><h3>Fulfilment</h3>
-      ${o.fulfilment === 'open' ? `
-        ${pickup ? '' : `<label class="muted" for="trk">Tracking number</label><input class="field" id="trk" value="${esc(o.tracking)}" placeholder="e.g. 00340434…" autocomplete="off">`}
-        <div class="btns"><button class="btn pri" type="button" id="fulfil">${pickup ? 'Mark as picked up' : 'Mark as shipped'}</button></div>`
-      : `<div class="row"><span>${esc(FUL[o.fulfilment][0])}</span><span class="muted">${o.fulfilledAt ? esc(new Date(o.fulfilledAt).toLocaleString('en-GB')) : ''}</span></div>
-        ${o.tracking ? `<div class="row"><span>Tracking</span><a href="https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">${esc(o.tracking)}</a></div>` : ''}
-        <div class="btns"><button class="btn" type="button" id="unfulfil">Mark as unfulfilled</button></div>`}
-      <div class="btns"><a class="btn" id="mail" href="mailto:${esc(o.email)}?subject=${subj}&body=${encodeURIComponent(mailBody(o))}">${pickup ? 'Email pickup details' : 'Email tracking to customer'}</a></div>
-    </div>
-    <div class="sec"><h3>Items</h3>
-      ${o.items.map((i) => `<div class="row"><span>${esc(i.name)} × ${i.quantity}</span><span>${esc(eur(i.amount))}</span></div>`).join('')}
-      <div class="row"><span class="muted">${esc(o.shippingName || (pickup ? 'Pickup' : 'Shipping'))}</span><span>${esc(eur(o.shippingAmount))}</span></div>
-      <div class="row"><strong>Total</strong><strong>${esc(eur(o.total))}</strong></div>
-      ${o.refunded ? `<div class="row" style="color:var(--warn)"><span>Refunded</span><span>−${esc(eur(o.refunded))}</span></div>` : ''}
-    </div>
-    <div class="sec"><h3>Customer</h3>
-      <div>${esc(o.name)}</div><div><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></div>${o.phone ? `<div>${esc(o.phone)}</div>` : ''}
-      <div class="muted" style="margin-top:6px">Ordered ${esc(day(o.created))}, ${esc(time(o.created))}</div>
-    </div>
-    <div class="sec"><h3>Invoice and payment</h3>
-      <div class="btns">
-        ${o.invoicePdf ? `<a class="btn" href="${esc(o.invoicePdf)}" target="_blank" rel="noopener">Invoice PDF</a>` : ''}
-        ${o.invoiceUrl ? `<a class="btn" href="${esc(o.invoiceUrl)}" target="_blank" rel="noopener">Invoice page</a>` : ''}
-        ${o.paymentIntent ? `<a class="btn" href="${dash(o)}" target="_blank" rel="noopener">Open in Stripe</a>` : ''}
-        ${o.paymentIntent && o.payment !== 'refunded' ? `<a class="btn" href="${dash(o)}" target="_blank" rel="noopener">Refund in Stripe</a>` : ''}
-      </div>
-    </div>`;
-  document.body.classList.add('open-d');
-  if (keepScroll) d.scrollTop = top;
-  $('close').onclick = closeOrder;
-  if ($('copyaddr')) $('copyaddr').onclick = () => copy(addrLines(o), 'Address copied');
-  if ($('fulfil')) $('fulfil').onclick = () => setStatus(o, pickup ? 'picked_up' : 'shipped', $('trk') ? $('trk').value : '');
-  if ($('unfulfil')) $('unfulfil').onclick = () => setStatus(o, 'open', '');
-  if ($('trk')) $('trk').oninput = () => { $('mail').href = `mailto:${o.email}?subject=${subj}&body=${encodeURIComponent(mailBody({ ...o, tracking: $('trk').value.trim() }))}`; };
-}
-
-function closeOrder() { current = null; document.body.classList.remove('open-d'); }
-
-async function setStatus(o, status, tracking) {
-  if (!o.paymentIntent) return toast('No payment found for this order');
-  const btn = $('fulfil') || $('unfulfil');
-  if (btn) btn.disabled = true;
-  try {
-    const r = await fetch('/admin/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentIntent: o.paymentIntent, status, tracking: tracking.trim() }) });
-    const out = await r.json();
-    if (!r.ok) throw new Error(out.error || r.status);
-    Object.assign(o, { fulfilment: out.fulfilment, tracking: out.tracking, fulfilledAt: status === 'open' ? '' : new Date().toISOString() });
-    data.stats.toFulfil = data.orders.filter((x) => x.fulfilment === 'open' && x.payment !== 'refunded').length;
-    toast(status === 'open' ? 'Marked as unfulfilled' : 'Saved in Stripe');
-    render();
-  } catch (e) {
-    toast('Could not save: ' + e.message);
-    if (btn) btn.disabled = false;
-  }
-}
-
-async function copy(text, msg) {
-  try { await navigator.clipboard.writeText(text); toast(msg); } catch { toast('Copy blocked: select the address and copy it'); }
-}
-let tt;
-function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => (t.style.display = 'none'), 2600); }
-
-async function load() {
-  $('reload').disabled = true;
+async function load(quiet) {
   try {
     const r = await fetch('/admin/api/orders', { cache: 'no-store' });
-    const out = await r.json();
-    if (!r.ok) throw new Error(out.error || r.status);
-    data = out;
-    render();
-  } catch (e) {
-    $('rows').innerHTML = `<tr><td colspan="8" class="empty">Couldn't load orders: ${esc(e.message)}</td></tr>`;
-  }
-  $('reload').disabled = false;
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Could not load orders');
+    Object.assign(S, { orders: d.orders, stats: d.stats, mode: d.mode, payout: d.payout });
+    $('mode').textContent = d.mode === 'live' ? 'Live' : 'Test mode'; $('mode').classList.toggle('live', d.mode === 'live');
+    route(true); if (quiet) toast('Refreshed');
+  } catch (e) { $('main').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+async function post(body) {
+  const r = await fetch('/admin/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  return d;
 }
 
-$('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; try { localStorage.setItem('hrl-admin-tab', tab); } catch {} render(); });
-$('q').addEventListener('input', (e) => { q = e.target.value.trim(); render(); });
-$('rows').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) openOrder(tr.dataset.id); });
-$('rows').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-id]'); if (tr) openOrder(tr.dataset.id); } });
-$('shade').addEventListener('click', closeOrder);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOrder(); });
-$('reload').addEventListener('click', load);
+function route(keepScroll) {
+  const id = location.hash.slice(1);
+  const o = id && S.orders.find((x) => x.id === id);
+  if (o) orderPage(o); else listPage();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+addEventListener('hashchange', () => route());
+
+/* ---------- list ---------- */
+function listPage() {
+  const st = S.stats, os = S.orders, q = S.q.toLowerCase();
+  const items = os.reduce((n, o) => n + o.quantity, 0);
+  const list = os.filter((o) => S.tab === 'all' || (S.tab === 'open' ? o.fulfilment === 'open' && o.payment !== 'refunded' : S.tab === 'pickup' ? o.delivery === 'pickup' : S.tab === 'ship' ? o.delivery !== 'pickup' : o.payment !== 'paid'))
+    .filter((o) => !q || [label(o), o.name, o.email, o.address?.city, o.tracking].join(' ').toLowerCase().includes(q));
+  const tab = (k, t) => `<button data-tab="${k}" aria-pressed="${S.tab === k}">${t}</button>`;
+  const sd = `https://dashboard.stripe.com/${S.mode === 'live' ? '' : 'test/'}`;
+  $('main').innerHTML = `
+  <div class="head"><h1>Orders</h1><span class="sp"></span><a class="btn" href="${sd}payments" target="_blank" rel="noopener">Open Stripe</a></div>
+  <div class="card strip">
+    <div class="hl"><span>To fulfil</span><b>${st.toFulfil ?? 0}</b></div>
+    <div><span>Orders</span><b>${st.orders ?? 0}</b></div>
+    <div><span>Items ordered</span><b>${items}</b></div>
+    <div><span>Sales this month</span><b>${eur(st.revenueMonth)}</b></div>
+    <div><span>Sales all time</span><b>${eur(st.revenueAll)}</b></div>
+    <div><span>Caps left</span><b>${st.capsLeft ?? '–'}</b></div>
+  </div>
+  <div class="card">
+    <div class="bar"><div class="tabs">${tab('all', 'All')}${tab('open', 'Unfulfilled')}${tab('ship', 'Shipping')}${tab('pickup', 'Pickup')}${tab('ref', 'Refunded')}</div>
+      <input class="search" id="q" type="search" placeholder="Search and filter" value="${esc(S.q)}" aria-label="Search orders"></div>
+    ${list.length ? `<div class="scroll"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th class="num">Total</th><th>Payment status</th><th>Fulfillment status</th><th>Items</th><th>Delivery method</th></tr></thead><tbody>
+      ${list.map((o) => `<tr data-id="${esc(o.id)}" tabindex="0"><td class="ord">${esc(label(o))}</td><td>${dShort(o.created)}</td><td>${esc(o.name || o.email)}</td>
+        <td class="num">${eur(o.total)}</td><td>${payB(o)}</td><td>${fulB(o)}</td><td>${o.quantity} item${o.quantity === 1 ? '' : 's'}</td><td>${method(o)}</td></tr>`).join('')}
+      </tbody></table></div>` : `<p class="empty">${S.tab === 'open' ? 'Nothing to fulfil. All caught up.' : 'No orders here.'}</p>`}
+  </div>
+  <nav class="links">${[['Stripe payments', sd + 'payments'], ['Customers', sd + 'customers'], ['Invoices', sd + 'invoices'], ['Payouts', sd + 'payouts'],
+    ['Kit subscribers', 'https://app.kit.com/subscribers'], ['Netlify', 'https://app.netlify.com/']].map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}
+    ${S.payout ? `<span style="color:var(--soft)">Stripe balance: ${eur(S.payout.available)} available, ${eur(S.payout.pending)} pending</span>` : ''}</nav>`;
+  document.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.tab = b.dataset.tab; listPage(); });
+  $('q').oninput = (e) => { S.q = e.target.value; const p = e.target.selectionStart; listPage(); $('q').focus(); $('q').setSelectionRange(p, p); };
+  document.querySelectorAll('tbody tr').forEach((r) => { r.onclick = () => { location.hash = r.dataset.id; }; r.onkeydown = (e) => { if (e.key === 'Enter') location.hash = r.dataset.id; }; });
+}
+
+/* ---------- one order ---------- */
+const track = (t) => `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${encodeURIComponent(t)}`;
+function mailto(o) {
+  const first = (o.name || '').split(' ')[0] || 'there';
+  const pickup = o.delivery === 'pickup';
+  const subj = pickup ? `Your SEEKER is ready for pickup (${label(o)})` : `Your SEEKER is on its way (${label(o)})`;
+  const body = pickup
+    ? `Hi ${first},\n\nyour SEEKER is ready. You can pick it up at:\n\n[date, time and place]\n\nSee you there,\nDaniel\nHyper Real Love`
+    : `Hi ${first},\n\nyour SEEKER is on its way with DHL.\n\nTracking number: ${o.tracking || '[tracking number]'}\nTrack it: ${track(o.tracking || '')}\n\nThank you for your order,\nDaniel\nHyper Real Love`;
+  return `mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+function events(o) {
+  const ev = [[o.created, 'Order placed on the online store'], [o.paidAt || o.created, `A payment of ${eur(o.total)} was made by card`]];
+  if (o.number) ev.push([o.created + 1, `Invoice ${esc(o.number)} was sent to ${esc(o.email)}`]);
+  if (o.fulfilledAt) ev.push([o.fulfilledAt, o.fulfilment === 'picked_up' ? 'Marked as picked up' : `Marked as shipped${o.tracking ? ` · DHL ${esc(o.tracking)}` : ''}`]);
+  if (o.refunded) ev.push([o.refundedAt || o.created + 2, `${eur(o.refunded)} was refunded`]);
+  if (o.withdrawalAt) ev.push([o.withdrawalAt, 'Withdrawal (Widerruf) received']);
+  ev.sort((a, b) => ts(b[0]) - ts(a[0]));
+  let day = '';
+  return ev.map(([t, txt]) => { const d = dLong(t), h = d !== day ? `<div class="day">${d}</div>` : ''; day = d; return `${h}<div class="ev"><span>${txt}</span><time>${tOnly(t)}</time></div>`; }).join('');
+}
+
+function orderPage(o) {
+  const pickup = o.delivery === 'pickup', done = o.fulfilment !== 'open', left = o.total - o.refunded;
+  const sub = o.items.reduce((n, i) => n + i.amount, 0);
+  const others = S.orders.filter((x) => x.email && x.email === o.email).length;
+  const sd = `https://dashboard.stripe.com/${o.livemode ? '' : 'test/'}`;
+  $('main').innerHTML = `<div class="wrap">
+  <div class="head"><button class="back" id="back" aria-label="Back to orders">‹</button><a class="crumb" href="#">Orders</a><span class="sp"></span>
+    ${left > 0 ? '<button class="btn" id="refund">Refund</button>' : ''}
+    <div class="menu" id="menu"><button class="btn" id="more" aria-expanded="false">More actions ▾</button><div>
+      <a href="${esc(mailto(o))}">Email customer</a>
+      ${o.invoicePdf ? `<a href="${esc(o.invoicePdf)}" target="_blank" rel="noopener">Download invoice (PDF)</a>` : ''}
+      ${o.invoiceUrl ? `<a href="${esc(o.invoiceUrl)}" target="_blank" rel="noopener">View online invoice</a>` : ''}
+      ${o.receiptUrl ? `<a href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">View receipt</a>` : ''}
+      ${done ? '<button id="unful">Mark as unfulfilled</button>' : ''}
+      ${o.paymentIntent ? `<a href="${sd}payments/${esc(o.paymentIntent)}" target="_blank" rel="noopener">Open in Stripe</a>` : ''}
+    </div></div>
+  </div>
+  <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">${esc(label(o))}</h1>${payB(o)}${fulB(o)}</div>
+  <p class="sub">${dLong(o.created)} at ${tOnly(o.created)} from Online Store</p>
+  ${o.withdrawalAt ? `<div class="wd"><b>Withdrawal received</b> on ${dLong(o.withdrawalAt)}${o.withdrawalItems ? `: ${esc(o.withdrawalItems)}` : ''}. Refund once the cap is back.</div>` : ''}
+  <div class="grid">
+    <div>
+      <section class="card pad">
+        <div class="ch"><span class="ico ${done ? '' : 'open'}">${done ? '✓' : '○'}</span>${done ? 'Fulfilled' : 'Unfulfilled'}</div>
+        <div class="inner">
+          <div>${done ? `<div class="fact">${o.fulfilment === 'picked_up' ? 'Picked up' : 'Shipped'} on ${dLong(o.fulfilledAt)}</div>` : ''}
+            <div class="fact">${pickup ? 'Local pick up' : esc(o.shippingName || 'Shipping')}</div>
+            ${o.tracking ? `<div class="fact">DHL <a href="${track(o.tracking)}" target="_blank" rel="noopener">${esc(o.tracking)}</a></div>` : ''}</div>
+          ${o.items.map((i) => `<div class="item"><span class="thumb" aria-hidden="true"></span><span class="n">${esc(i.name)}</span><span>${eur(i.amount / i.quantity)} × <span class="qty">${i.quantity}</span></span><b style="min-width:70px;text-align:right">${eur(i.amount)}</b></div>`).join('')}
+        </div>
+        ${o.payment === 'refunded' ? '' : done
+          ? `<div class="actions" style="border:0;padding:12px 0 0"><a class="btn" href="${esc(mailto(o))}">Email ${pickup ? 'customer' : 'tracking to customer'}</a></div>`
+          : `<form class="actions" id="ful" style="border:0;padding:12px 0 0">
+              ${pickup ? `<a class="btn" href="${esc(mailto(o))}">Email pickup details</a><button class="btn pri" type="submit">Mark as picked up</button>`
+                : `<input class="field" id="trk" placeholder="DHL tracking number (optional)" autocomplete="off" style="flex:1;min-width:200px"><button class="btn pri" type="submit">Mark as shipped</button>`}
+            </form>`}
+      </section>
+      <section class="card pad">
+        <div class="ch"><span class="ico">€</span>${o.payment === 'paid' ? 'Paid' : o.payment === 'refunded' ? 'Refunded' : 'Partially refunded'}</div>
+        <div class="inner"><div class="sum">
+          <span>Subtotal</span><span>${o.quantity} item${o.quantity === 1 ? '' : 's'}</span><span class="r">${eur(sub)}</span>
+          <span>${pickup ? 'Pickup' : 'Shipping'}</span><span>${esc(o.shippingName)}</span><span class="r">${eur(o.shippingAmount)}</span>
+          <span class="t">Total</span><span></span><span class="r t">${eur(o.total)}</span>
+        </div><div class="sum">
+          <span>Paid</span><span style="color:var(--soft)">Card via Stripe</span><span class="r">${eur(o.total)}</span>
+          ${o.refunded ? `<span class="neg">Refunded</span><span></span><span class="r neg">−${eur(o.refunded)}</span><span class="t">Net payment</span><span></span><span class="r t">${eur(left)}</span>` : ''}
+        </div></div>
+      </section>
+      <section style="margin-top:18px">
+        <div class="ch" style="font-size:15px">Timeline</div>
+        <div class="card pad" style="margin-top:10px">
+          <textarea class="field" id="note" placeholder="Leave a note…" aria-label="Note">${esc(o.note)}</textarea>
+          <div class="actions" style="border:0;padding:8px 0 0"><button class="btn pri" id="savenote">Save note</button></div>
+        </div>
+        <p class="hint">Only you can see notes. They're saved on the payment in Stripe.</p>
+        <div class="tl">${events(o)}</div>
+      </section>
+    </div>
+    <aside class="card side">
+      <div class="pad"><h3>Customer</h3><div style="font-weight:600">${esc(o.name || '–')}</div>
+        <div style="margin-top:6px">${others} order${others === 1 ? '' : 's'}</div>
+        <div style="margin-top:6px"><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></div>${o.phone ? `<div>${esc(o.phone)}</div>` : ''}</div>
+      <div class="pad"><h3>Notes</h3><p class="addr" style="color:${o.note ? 'inherit' : 'var(--soft)'}">${esc(o.note || 'No notes')}</p></div>
+      <div class="pad"><h3>Shipping address ${o.address ? '<button class="mini" id="copy">Copy</button>' : ''}</h3><p class="addr" id="addr">${o.address ? esc(addr(o.name, o.address)) : '<span style="color:var(--soft)">No shipping address (pickup)</span>'}</p></div>
+      <div class="pad"><h3>Billing address</h3><p class="addr">${o.billing ? esc(addr(o.name, o.billing)) : '<span style="color:var(--soft)">Same as shipping address</span>'}</p></div>
+    </aside>
+  </div></div>`;
+
+  $('back').onclick = () => { location.hash = ''; };
+  const menu = $('menu');
+  $('more').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('on'); $('more').setAttribute('aria-expanded', menu.classList.contains('on')); };
+  document.onclick = () => menu.classList.remove('on');
+  const busy = (on) => document.querySelectorAll('#main button').forEach((b) => b.disabled = on);
+  const act = async (body, msg) => { busy(true); try { await post({ paymentIntent: o.paymentIntent, ...body }); await load(); toast(msg); } catch (e) { toast(e.message); busy(false); } };
+  const f = $('ful'); if (f) f.onsubmit = (e) => { e.preventDefault(); act({ status: pickup ? 'picked_up' : 'shipped', tracking: $('trk')?.value || '' }, pickup ? 'Marked as picked up' : 'Marked as shipped'); };
+  const u = $('unful'); if (u) u.onclick = () => act({ status: 'open' }, 'Marked as unfulfilled');
+  $('savenote').onclick = () => act({ action: 'note', note: $('note').value }, 'Note saved');
+  const c = $('copy'); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText($('addr').textContent); toast('Address copied'); } catch { toast('Select the address to copy it'); } };
+  const rf = $('refund'); if (rf) rf.onclick = () => refundModal(o, left, act);
+}
+
+function refundModal(o, left, act) {
+  const m = $('modal');
+  m.innerHTML = `<form><h2>Refund ${esc(label(o))}</h2><div class="pad">
+    <p>The money goes back to ${esc(o.name || o.email)}'s card in 5–10 days. ${S.mode === 'live' ? 'Stripe emails them a refund receipt if Refunds is on under Customer emails.' : 'Test mode: no real money moves.'} <b>This can't be undone.</b></p>
+    <label for="amt" style="font-weight:600">Amount (up to ${eur(left)})</label>
+    <input class="field" id="amt" inputmode="decimal" value="${(left / 100).toFixed(2).replace('.', ',')}" style="margin-top:6px">
+  </div><div class="actions"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn pri" type="submit" style="background:#8e1f0b">Refund</button></div></form>`;
+  m.classList.add('on'); $('amt').select();
+  const close = () => m.classList.remove('on');
+  $('cancel').onclick = close; m.onclick = (e) => { if (e.target === m) close(); };
+  m.querySelector('form').onsubmit = (e) => {
+    e.preventDefault();
+    const cents = Math.round(parseFloat($('amt').value.replace(/\s|€/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')) * 100);
+    if (!(cents > 0 && cents <= left)) return toast(`Enter an amount up to ${eur(left)}`);
+    close(); act({ action: 'refund', amount: cents }, `Refunded ${eur(cents)}`);
+  };
+}
+
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('modal').classList.remove('on'); $('menu')?.classList.remove('on'); } });
+$('refresh').onclick = () => load(true);
 load();
 }
 </script>
