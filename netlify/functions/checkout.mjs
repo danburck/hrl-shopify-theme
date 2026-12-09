@@ -38,7 +38,7 @@ async function findCode(stripe, code) {
   return res.data.find((p) => p.metadata?.shop === 'hrl' && p.code.toLowerCase() === code.toLowerCase()) || null;
 }
 
-const PAYMENT_METHODS = ['card', 'paypal', 'klarna'];
+const PAYMENT_METHODS = ['card', 'klarna']; // add 'paypal' here once it is switched on in Stripe
 
 export default async (req) => {
   if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 });
