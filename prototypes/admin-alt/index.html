@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Orders · HRL admin</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Istok+Web:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f1ee;--card:#fff;--ink:#141414;--soft:#6b6a63;--line:#e3e2dc;--yellow:#fffb29;--ok:#1f7a4d;--okbg:#ddf3e6;--warn:#8a5a00;--warnbg:#fff1c2;--bad:#a1261b;--badbg:#fde2de;--r:12px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Istok Web",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 20px;background:#101010;color:#fff}
+.top .logo{font-weight:700;font-size:20px;color:var(--yellow);text-decoration:none;letter-spacing:.02em}
+.top .mode{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#ff8a3d;color:#101010}
+.top .mode.live{background:#4ade80}
+.top .sp{flex:1}
+.top button{background:none;border:1px solid #444;border-radius:8px;color:#ddd;padding:6px 12px;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:24px;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.stat small{display:block;color:var(--soft);font-size:13px}
+.stat b{font-size:24px;white-space:nowrap}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 1px 0 var(--line);overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--soft);font-weight:700}
+.tabs button.on{background:var(--bg);color:var(--ink)}
+.search{flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:16px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover td{background:#fafaf7}
+td.num{text-align:right;white-space:nowrap}
+.ord{font-weight:700;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-grey{background:#ececea;color:#555}
+.empty{padding:40px;text-align:center;color:var(--soft)}
+/* drawer */
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.shade.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--bg);z-index:10;transform:translateX(100%);transition:transform .25s;overflow-y:auto;padding:18px}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.dh h2{margin:0;font-size:22px}
+.x{margin-left:auto;border:0;background:var(--card);border-radius:8px;width:40px;height:40px;font-size:20px;cursor:pointer}
+.sec{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+.sec h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.line.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+.muted{color:var(--soft)}
+.addr{white-space:pre-line}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:700;min-height:40px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:#101010;color:#fff;border-color:#101010}
+.btn.yel{background:var(--yellow);border-color:#d8d400}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:13px;color:var(--soft);margin:8px 0 4px}
+.in{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:16px;background:#fff}
+textarea.in{min-height:70px;resize:vertical}
+.form{display:none;margin-top:8px}.form.on{display:block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#101010;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+.toast.on{opacity:1}
+/* login */
+.login{max-width:360px;margin:12vh auto;background:var(--card);border-radius:var(--r);padding:26px;box-shadow:0 1px 0 var(--line)}
+.login h1{margin-bottom:6px}
+.err{color:var(--bad);min-height:1.4em;margin:8px 0 0}
+:focus-visible{outline:3px solid #6aa0ff;outline-offset:2px}
+@media(max-width:760px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  thead{display:none}
+  tr.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ord tot" "cust pay" "date ful" "del del";gap:4px 10px;padding:12px;border-bottom:1px solid var(--line)}
+  tr.row td{padding:0;border:0}
+  .ord{grid-area:ord}.c-cust{grid-area:cust}.c-date{grid-area:date}.c-del{grid-area:del}.c-pay{grid-area:pay;justify-self:end}.c-ful{grid-area:ful;justify-self:end}td.num{grid-area:tot;font-weight:700}
+  td.c-date,td.c-del{color:var(--soft);font-size:13px}
+  .top{padding:10px 14px;gap:10px}.top .lbl{display:none}.top .mode{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<div id="app"><p class="empty">Loading…</p></div>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Order details"></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (c) => '€' + (c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const date = (t, long) => new Date(t * 1000).toLocaleString('en-GB', long ? { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const COUNTRY = { DE: 'Germany', AT: 'Austria', NL: 'Netherlands', FR: 'France', IT: 'Italy', ES: 'Spain', BE: 'Belgium', DK: 'Denmark', PL: 'Poland', SE: 'Sweden', PT: 'Portugal', IE: 'Ireland', CZ: 'Czechia', FI: 'Finland', LU: 'Luxembourg' };
+const addrText = (n, a) => a ? [n, a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.state, COUNTRY[a.country] || a.country].filter(Boolean).join('\n') : '';
+let state = { orders: [], livemode: false, tab: 'open', q: '', open: null };
+
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
+async function api(path, body) {
+  const r = await fetch('/api/admin/' + path, body === undefined ? { credentials: 'same-origin' } : { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== 'login') { showLogin(); throw new Error('login'); }
+  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  return d;
+}
+
+function showLogin(msg = '') {
+  $('#app').innerHTML = `<form class="login" id="lf"><h1>HRL admin</h1><p class="muted">Orders and fulfilment.</p>
+    <label for="pw">Password</label><input class="in" id="pw" type="password" autocomplete="current-password" required>
+    <div class="btns"><button class="btn main" type="submit">Log in</button></div><p class="err" id="le">${esc(msg)}</p></form>`;
+  $('#pw').focus();
+  $('#lf').addEventListener('submit', async (e) => { e.preventDefault();
+    try { await api('login', { password: $('#pw').value }); load(); } catch (err) { $('#le').textContent = err.message; } });
+}
+
+const payPill = (o) => o.refundStatus === 'full' ? '<span class="pill p-grey">Refunded</span>' : o.refundStatus === 'partial' ? '<span class="pill p-warn">Partly refunded</span>' : o.paid ? '<span class="pill p-ok">Paid</span>' : '<span class="pill p-warn">Pending</span>';
+const fulPill = (o) => o.refundStatus === 'full' ? '<span class="pill p-grey">Cancelled</span>' : o.fulfilled ? `<span class="pill p-ok">${o.delivery === 'pickup' ? 'Picked up' : 'Fulfilled'}</span>` : '<span class="pill p-warn">Unfulfilled</span>';
+const delText = (o) => o.delivery === 'pickup' ? 'Pickup' : (o.address ? (COUNTRY[o.address.country] || o.address.country) : 'Shipping');
+const label = (o) => o.number || '#' + o.id.slice(-8);
+const isOpen = (o) => !o.fulfilled && o.refundStatus !== 'full';
+
+async function load() {
+  try { const d = await api('orders'); state.orders = d.orders; state.livemode = d.livemode; render(); } catch (e) { if (e.message !== 'login') $('#app').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+
+function render() {
+  const os = state.orders, now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1) / 1000;
+  const net = (o) => o.total - o.refunded;
+  const open = os.filter(isOpen);
+  const month = os.filter((o) => o.created >= m0);
+  const caps = os.filter((o) => o.refundStatus !== 'full').reduce((n, o) => n + (o.quantity || 0), 0);
+  const q = state.q.toLowerCase();
+  const list = os.filter((o) => state.tab === 'all' || (state.tab === 'open' ? isOpen(o) : state.tab === 'done' ? o.fulfilled : o.refundStatus !== 'none'))
+    .filter((o) => !q || [label(o), o.email, o.name, o.address?.city, o.tracking].join(' ').toLowerCase().includes(q));
+  const tab = (k, t, n) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${t}${n != null ? ` (${n})` : ''}</button>`;
+  $('#app').innerHTML = `
+  <header class="top"><a class="logo" href="/admin/">HRL</a><span class="lbl">Orders</span>
+    <span class="mode ${state.livemode ? 'live' : ''}">${state.livemode ? 'Live' : 'Test mode'}</span><span class="sp"></span>
+    <button id="refresh">Refresh</button><button id="logout">Log out</button></header>
+  <main>
+    <h1>Orders</h1>
+    <div class="stats">
+      <div class="stat"><small>To fulfil</small><b>${open.length}</b></div>
+      <div class="stat"><small>Orders this month</small><b>${month.length}</b></div>
+      <div class="stat"><small>Revenue this month</small><b>${eur(month.reduce((s, o) => s + net(o), 0))}</b></div>
+      <div class="stat"><small>Caps sold, all time</small><b>${caps}</b></div>
+    </div>
+    <div class="card">
+      <div class="bar"><div class="tabs">${tab('open', 'Unfulfilled', open.length)}${tab('done', 'Fulfilled')}${tab('refunds', 'Refunds')}${tab('all', 'All', os.length)}</div>
+        <input class="search" id="q" type="search" placeholder="Search order, name, email, city" value="${esc(state.q)}" aria-label="Search orders"></div>
+      ${list.length ? `<table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Delivery</th><th>Payment</th><th>Fulfilment</th><th style="text-align:right">Total</th></tr></thead><tbody>
+        ${list.map((o) => `<tr class="row" data-id="${esc(o.id)}" tabindex="0"><td class="ord">${esc(label(o))}</td><td class="c-date">${date(o.created)}</td>
+          <td class="c-cust">${esc(o.name || o.email || '–')}</td><td class="c-del">${esc(delText(o))}${o.quantity > 1 ? ` · ${o.quantity} caps` : ''}</td>
+          <td class="c-pay">${payPill(o)}</td><td class="c-ful">${fulPill(o)}</td><td class="num">${eur(o.total)}</td></tr>`).join('')}</tbody></table>`
+        : `<p class="empty">${state.tab === 'open' ? 'Nothing to fulfil. All caught up.' : 'No orders here.'}</p>`}
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:13px">Orders come straight from Stripe. Fulfilment and notes are saved on the Stripe payment. The Shopify order #1001 is archived separately.</p>
+  </main>`;
+  $('#refresh').onclick = () => { load(); toast('Refreshed'); };
+  $('#logout').onclick = async () => { await api('logout', {}); showLogin(); };
+  $('#q').oninput = (e) => { state.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); };
+  document.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+  document.querySelectorAll('tr.row').forEach((r) => { r.onclick = () => openOrder(r.dataset.id); r.onkeydown = (e) => { if (e.key === 'Enter') openOrder(r.dataset.id); }; });
+}
+
+function mailto(o) {
+  const first = (o.name || '').split(' ')[0] || 'there';
+  const subj = o.delivery === 'pickup' ? `Your SEEKER is ready for pickup (${label(o)})` : `Your SEEKER is on its way (${label(o)})`;
+  const body = o.delivery === 'pickup'
+    ? `Hi ${first},\n\nyour SEEKER is ready. You can pick it up at:\n\n[date, time and place]\n\nSee you there,\nDaniel\nHyper Real Love`
+    : `Hi ${first},\n\nyour SEEKER is on its way with ${o.carrier || 'DHL'}.\n\nTracking number: ${o.tracking || '[tracking number]'}\nTrack it here: https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${encodeURIComponent(o.tracking || '')}\n\nThank you for your order,\nDaniel\nHyper Real Love`;
+  return `mailto:${encodeURIComponent(o.email || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+function drawer(o) {
+  const dash = `https://dashboard.stripe.com/${o.livemode ? '' : 'test/'}payments/${o.paymentIntent}`;
+  const left = o.total - o.refunded;
+  const pickup = o.delivery === 'pickup';
+  return `<div class="dh"><h2>${esc(label(o))}</h2>${payPill(o)}${fulPill(o)}<button class="x" id="close" aria-label="Close">×</button></div>
+  <p class="muted" style="margin:-6px 0 12px">${date(o.created, true)}</p>
+  <div class="sec"><h3>${fulPill(o)} ${pickup ? 'Pickup' : 'Shipping'}</h3>
+    ${(o.items || []).map((i) => `<div class="line"><span>${esc(i.name)} × ${i.quantity}</span><span>${eur(i.amount)}</span></div>`).join('')}
+    <div class="line muted"><span>${esc(o.rate || (pickup ? 'Pickup' : 'Shipping'))}</span><span>${eur(o.shippingCost)}</span></div>
+    <div class="line tot"><span>Total</span><span>${eur(o.total)}</span></div>
+    ${o.refunded ? `<div class="line" style="color:var(--bad)"><span>Refunded</span><span>−${eur(o.refunded)}</span></div>` : ''}
+    ${o.fulfilled ? `<p class="muted" style="margin:10px 0 0">${pickup ? 'Picked up' : 'Fulfilled'} ${o.fulfilledAt ? date(o.fulfilledAt, true) : ''}${o.tracking ? ` · ${esc(o.carrier || 'DHL')} ${esc(o.tracking)}` : ''}</p>` : ''}
+    <div class="btns">
+      ${o.refundStatus === 'full' ? '' : o.fulfilled
+        ? `<a class="btn yel" href="${esc(mailto(o))}">Email ${pickup ? 'pickup details' : 'tracking'} to customer</a><button class="btn" data-act="unfulfill">Mark as unfulfilled</button>`
+        : `<button class="btn main" data-show="ff">${pickup ? 'Mark as picked up' : 'Mark as fulfilled'}</button>${pickup ? `<a class="btn yel" href="${esc(mailto(o))}">Email pickup details</a>` : ''}`}
+    </div>
+    <form class="form" id="ff">
+      ${pickup ? '' : `<label for="trk">Tracking number</label><input class="in" id="trk" autocomplete="off" placeholder="e.g. 00340434…">
+      <label for="car">Carrier</label><select class="in" id="car"><option>DHL</option><option>Deutsche Post</option><option>Other</option></select>`}
+      <div class="btns"><button class="btn main" type="submit">Save${pickup ? '' : ' and fulfil'}</button></div>
+    </form>
+  </div>
+  <div class="sec"><h3>Customer</h3>
+    <div><b>${esc(o.name || '–')}</b></div>
+    <div><a href="mailto:${esc(o.email || '')}">${esc(o.email || '')}</a></div>
+    ${o.address ? `<label>Shipping address</label><div class="addr" id="addr">${esc(addrText(o.name, o.address))}</div><div class="btns"><button class="btn" id="copy">Copy address</button></div>` : ''}
+    ${!o.address && o.billing ? `<label>Billing address</label><div class="addr">${esc(addrText(o.name, o.billing))}</div>` : ''}
+  </div>
+  <div class="sec"><h3>Note</h3>
+    <textarea class="in" id="note" placeholder="Only you see this">${esc(o.note)}</textarea>
+    <div class="btns"><button class="btn" data-act="note">Save note</button></div>
+  </div>
+  <div class="sec"><h3>Documents</h3>
+    <div class="btns" style="margin-top:0">
+      ${o.invoicePdf ? `<a class="btn" href="${esc(o.invoicePdf)}" target="_blank" rel="noopener">Invoice PDF</a>` : ''}
+      ${o.invoiceUrl ? `<a class="btn" href="${esc(o.invoiceUrl)}" target="_blank" rel="noopener">Online invoice</a>` : ''}
+      ${o.receiptUrl ? `<a class="btn" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">Receipt</a>` : ''}
+      ${o.paymentIntent ? `<a class="btn" href="${esc(dash)}" target="_blank" rel="noopener">Open in Stripe</a>` : ''}
+    </div>
+  </div>
+  ${left > 0 && o.paid ? `<div class="sec"><h3>Refund</h3>
+    <p class="muted" style="margin:0">Sends the money back to the customer's card. Stripe emails them a refund receipt (live mode, if switched on). This can't be undone.</p>
+    <div class="btns"><button class="btn danger" data-show="rf">Refund…</button></div>
+    <form class="form" id="rf"><label for="amt">Amount in € (up to ${eur(left)})</label><input class="in" id="amt" inputmode="decimal" value="${(left / 100).toFixed(2).replace('.', ',')}">
+      <div class="btns"><button class="btn danger" type="submit">Refund now</button></div></form>
+  </div>` : ''}`;
+}
+
+async function openOrder(id) {
+  const o = state.orders.find((x) => x.id === id); if (!o) return;
+  state.open = id; paint(o);
+  $('#drawer').classList.add('on'); $('#shade').classList.add('on');
+  try { const d = await api('orders/' + id); upsert(d.order); if (state.open === id) paint(d.order); } catch { /* list data is enough */ }
+}
+const upsert = (o) => { const i = state.orders.findIndex((x) => x.id === o.id); if (i >= 0) state.orders[i] = o; render(); };
+function closeOrder() { state.open = null; $('#drawer').classList.remove('on'); $('#shade').classList.remove('on'); }
+
+function paint(o) {
+  const d = $('#drawer'); d.innerHTML = drawer(o);
+  $('#close').onclick = closeOrder;
+  d.querySelectorAll('[data-show]').forEach((b) => b.onclick = () => { const f = $('#' + b.dataset.show); f.classList.toggle('on'); f.querySelector('input,button[type=submit]')?.focus(); });
+  const act = async (action, body, done) => {
+    d.querySelectorAll('button').forEach((b) => b.disabled = true);
+    try { const r = await api(`orders/${o.id}/${action}`, body); upsert(r.order); paint(r.order); toast(done); }
+    catch (e) { if (e.message !== 'login') { toast(e.message); paint(o); } }
+  };
+  d.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => {
+    if (b.dataset.act === 'note') act('note', { note: $('#note').value }, 'Note saved');
+    if (b.dataset.act === 'unfulfill') act('unfulfill', {}, 'Marked as unfulfilled');
+  });
+  const ff = $('#ff'); if (ff) ff.onsubmit = (e) => { e.preventDefault(); act('fulfill', { tracking: $('#trk')?.value || '', carrier: $('#car')?.value || '' }, o.delivery === 'pickup' ? 'Marked as picked up' : 'Marked as fulfilled'); };
+  const rf = $('#rf'); if (rf) rf.onsubmit = (e) => { e.preventDefault();
+    const cents = Math.round(parseFloat($('#amt').value.replace(/\./g, '').replace(',', '.')) * 100);
+    if (!(cents > 0)) return toast('Enter an amount');
+    if (!window.confirm(`Refund ${eur(cents)} to ${o.name || o.email}? This can't be undone.`)) return;
+    act('refund', { amount: cents }, `Refunded ${eur(cents)}`); };
+  const cp = $('#copy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($('#addr').textContent); toast('Address copied'); } catch { toast('Select the address to copy it'); } };
+}
+
+$('#shade').onclick = closeOrder;
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOrder(); });
+load();
+}
+</script>
+</body>
+</html>
