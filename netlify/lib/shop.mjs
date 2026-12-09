@@ -41,7 +41,8 @@ const merge = (base, over) => {
   return out;
 };
 
-const store = () => getStore('hrl-admin');
+/* strong consistency: a save must show up on the very next read (stock, caps left) */
+const store = () => getStore({ name: 'hrl-admin', consistency: 'strong' });
 
 export async function getSettings(mode) {
   let saved = null;

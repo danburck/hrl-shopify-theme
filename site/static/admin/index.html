@@ -297,7 +297,7 @@ function homePage() {
   <div class="head"><h1>Home</h1></div>
   <a class="card pad" href="#orders" style="display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin-bottom:14px">
     <span class="ch"><span class="ico ${n ? 'open' : ''}">${n ? '○' : '✓'}</span>${n ? `${n} order${n === 1 ? '' : 's'} to fulfil` : 'No orders to fulfil'}</span>
-    <span style="flex:1"></span><span style="color:var(--soft)">${eur(st.revenueMonth)} this month · ${st.capsLeft ?? '–'} caps left</span><span aria-hidden="true">›</span></a>
+    <span style="flex:1"></span><span style="color:var(--soft)">${eur(st.revenueMonth)} this month · ${capsLeftOf() ?? st.capsLeft ?? '–'} caps left</span><span aria-hidden="true">›</span></a>
 
   <div class="head" style="margin-top:22px"><h1 style="font-size:17px">SOPs</h1></div>
   <section class="card pad sop">
@@ -351,7 +351,7 @@ function listPage() {
     <div><span>Items ordered</span><b>${items}</b></div>
     <div><span>Sales this month</span><b>${eur(st.revenueMonth)}</b></div>
     <div><span>Sales all time</span><b>${eur(st.revenueAll)}</b></div>
-    <div><span>Caps left</span><b>${st.capsLeft ?? '–'}</b></div>
+    <div><span>Caps left</span><b>${capsLeftOf() ?? st.capsLeft ?? '–'}</b></div>
   </div>
   <div class="card">
     <div class="bar"><div class="tabs">${tab('all', 'All')}${tab('open', 'Unfulfilled')}${tab('ship', 'Shipping')}${tab('pickup', 'Pickup')}${tab('ref', 'Refunded')}</div>
@@ -371,6 +371,11 @@ function listPage() {
 
 /* ---------- one order ---------- */
 const track = (t) => `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${encodeURIComponent(t)}`;
+/* Emails open as a Gmail draft in the HRL Google account (new tab), not the Mac mail app */
+const GMAIL_USER = 'daniel@hyperreallove.com';
+const gmail = (to, subject = '', body = '') => `https://mail.google.com/mail/?authuser=${encodeURIComponent(GMAIL_USER)}&view=cm&fs=1&tf=1&to=${encodeURIComponent(to)}` +
+  (subject ? `&su=${encodeURIComponent(subject)}` : '') + (body ? `&body=${encodeURIComponent(body)}` : '');
+const mailA = (to, text, cls = '', subject, body) => `<a ${cls ? `class="${cls}" ` : ''}href="${esc(gmail(to, subject, body))}" target="_blank" rel="noopener">${text}</a>`;
 function mailto(o) {
   const first = (o.name || '').split(' ')[0] || 'there';
   const pickup = o.delivery === 'pickup';
@@ -378,7 +383,7 @@ function mailto(o) {
   const body = pickup
     ? `Hi ${first},\n\nyour SEEKER is ready. You can pick it up at:\n\n[date, time and place]\n\nSee you there,\nDaniel\nHyper Real Love`
     : `Hi ${first},\n\nyour SEEKER is on its way with DHL.\n\nTracking number: ${o.tracking || '[tracking number]'}\nTrack it: ${track(o.tracking || '')}\n\nThank you for your order,\nDaniel\nHyper Real Love`;
-  return `mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  return gmail(o.email, subj, body);
 }
 
 function events(o) {
@@ -401,7 +406,7 @@ function orderPage(o) {
   <div class="head"><button class="back" id="back" aria-label="Back to orders">‹</button><a class="crumb" href="#orders">Orders</a><span class="sp"></span>
     ${left > 0 ? '<button class="btn" id="refund">Refund</button>' : ''}
     <div class="menu" id="menu"><button class="btn" id="more" aria-expanded="false">More actions ▾</button><div>
-      <a href="${esc(mailto(o))}">Email customer</a>
+      ${mailA(o.email, 'Email customer')}
       ${o.invoicePdf ? `<a href="${esc(o.invoicePdf)}" target="_blank" rel="noopener">Download invoice (PDF)</a>` : ''}
       ${o.invoiceUrl ? `<a href="${esc(o.invoiceUrl)}" target="_blank" rel="noopener">View online invoice</a>` : ''}
       ${o.receiptUrl ? `<a href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">View receipt</a>` : ''}
@@ -423,9 +428,9 @@ function orderPage(o) {
           ${o.items.map((i) => `<div class="item"><span class="thumb" aria-hidden="true"></span><span class="n">${esc(i.name)}</span><span>${eur(i.amount / i.quantity)} × <span class="qty">${i.quantity}</span></span><b style="min-width:70px;text-align:right">${eur(i.amount)}</b></div>`).join('')}
         </div>
         ${o.payment === 'refunded' ? '' : done
-          ? `<div class="actions" style="border:0;padding:12px 0 0"><a class="btn" href="${esc(mailto(o))}">Email ${pickup ? 'customer' : 'tracking to customer'}</a></div>`
+          ? `<div class="actions" style="border:0;padding:12px 0 0"><a class="btn" href="${esc(mailto(o))}" target="_blank" rel="noopener">Email ${pickup ? 'customer' : 'tracking to customer'}</a></div>`
           : `<form class="actions" id="ful" style="border:0;padding:12px 0 0">
-              ${pickup ? `<a class="btn" href="${esc(mailto(o))}">Email pickup details</a><button class="btn pri" type="submit">Mark as picked up</button>`
+              ${pickup ? `<a class="btn" href="${esc(mailto(o))}" target="_blank" rel="noopener">Email pickup details</a><button class="btn pri" type="submit">Mark as picked up</button>`
                 : `<input class="field" id="trk" placeholder="DHL tracking number (optional)" autocomplete="off" style="flex:1;min-width:200px"><button class="btn pri" type="submit">Mark as shipped</button>`}
             </form>`}
       </section>
@@ -453,7 +458,7 @@ function orderPage(o) {
     <aside class="card side">
       <div class="pad"><h3>Customer</h3><div style="font-weight:600">${esc(o.name || '–')}</div>
         <div style="margin-top:6px">${others} order${others === 1 ? '' : 's'}</div>
-        <div style="margin-top:6px"><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></div>${o.phone ? `<div>${esc(o.phone)}</div>` : ''}</div>
+        <div style="margin-top:6px">${mailA(o.email, esc(o.email))}</div>${o.phone ? `<div>${esc(o.phone)}</div>` : ''}</div>
       <div class="pad"><h3>Notes</h3><p class="addr" style="color:${o.note ? 'inherit' : 'var(--soft)'}">${esc(o.note || 'No notes')}</p></div>
       <div class="pad"><h3>Shipping address ${o.address ? '<button class="mini" id="copy">Copy</button>' : ''}</h3><p class="addr" id="addr">${o.address ? esc(addr(o.name, o.address)) : '<span style="color:var(--soft)">No shipping address (pickup)</span>'}</p></div>
       <div class="pad"><h3>Billing address</h3><p class="addr">${o.billing ? esc(addr(o.name, o.billing)) : '<span style="color:var(--soft)">Same as shipping address</span>'}</p></div>
@@ -511,7 +516,7 @@ const shopPost = async (body) => {
   if (!r.ok) throw new Error(d.error || 'Something went wrong');
   return d;
 };
-const capsLeft = (h = 'seeker') => { const p = S.shop?.settings?.products?.[h]; return p ? p.stockStart - (S.shop.sold?.[h] || 0) : null; };
+const capsLeftOf = (h = 'seeker') => { const p = S.shop?.settings?.products?.[h]; return p ? p.stockStart - (S.shop.sold?.[h] || 0) : null; };
 const statusB = (st) => st === 'active' ? '<span class="b ok">Active</span>' : st === 'soldout' ? '<span class="b ref">Sold out</span>' : '<span class="b">Draft</span>';
 
 /* ---------- shipping labels ---------- */
@@ -586,7 +591,7 @@ function productsPage() {
   $('main').innerHTML = `
   <div class="head"><h1>Products</h1></div>
   <div class="card"><div class="scroll"><table><thead><tr><th>Product</th><th>Status</th><th>Inventory</th><th class="num">Price</th><th class="num">Sold</th></tr></thead><tbody>
-  ${ps.map(([h, p]) => { const left = capsLeft(h);
+  ${ps.map(([h, p]) => { const left = capsLeftOf(h);
     return `<tr data-href="products/${esc(h)}" tabindex="0"><td><span class="item"><span class="thumb" aria-hidden="true"></span><b style="color:var(--strong)">${esc(p.title)}</b></span></td>
       <td>${statusB(p.status)}</td><td style="${left < 1 ? 'color:var(--ref);font-weight:600' : ''}">${left} in stock</td><td class="num">${eur(p.price)}</td><td class="num">${S.shop.sold[h] || 0}</td></tr>`; }).join('')}
   </tbody></table></div></div>
@@ -598,7 +603,7 @@ function productPage(h) {
   if (!S.shop) return noShop();
   const p = S.shop.settings.products[h];
   if (!p) { location.hash = 'products'; return; }
-  const sold = S.shop.sold[h] || 0, left = capsLeft(h);
+  const sold = S.shop.sold[h] || 0, left = capsLeftOf(h);
   const revenue = kept().reduce((n, o) => n + net(o) - o.shippingAmount, 0);
   $('main').innerHTML = `<div class="wrap"><form id="pf">
   <div class="head"><button type="button" class="back" id="back" aria-label="Back to products">‹</button><a class="crumb" href="#products">Products</a><span class="sp"></span>
@@ -694,7 +699,7 @@ function customerPage(key) {
   const since = Math.max(0, Math.round((Date.now() / 1000 - c.first) / 86400));
   $('main').innerHTML = `<div class="wrap">
   <div class="head"><button class="back" id="back" aria-label="Back to customers">‹</button><a class="crumb" href="#customers">Customers</a><span class="sp"></span>
-    <a class="btn" href="mailto:${esc(c.email)}">Email customer</a></div>
+    ${mailA(c.email, 'Email customer', 'btn')}</div>
   <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">${esc(c.name || c.email)}</h1></div>
   <div class="grid"><div>
     <div class="card strip" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -706,7 +711,7 @@ function customerPage(key) {
       </tbody></table></div></section>
   </div>
   <aside class="card side">
-    <div class="pad"><h3>Contact information</h3><div><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div></div>
+    <div class="pad"><h3>Contact information</h3><div>${mailA(c.email, esc(c.email))}</div></div>
     <div class="pad"><h3>Default address</h3><p class="addr">${c.address ? esc(addr(c.name, c.address)) : '<span style="color:var(--soft)">No address</span>'}</p></div>
     <div class="pad"><h3>Where they came from</h3><p style="margin:0">${esc(srcName(c.orders[0]))}${c.orders[0].code ? ` · code ${esc(c.orders[0].code)}` : ''}</p></div>
   </aside></div></div>`;
