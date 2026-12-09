@@ -238,7 +238,7 @@
       });
     }
     addressEl.mount(delivery === 'ship' ? '#shipping-address' : '#billing-address');
-    const paymentEl = checkout.createPaymentElement({ layout: 'tabs' });
+    const paymentEl = checkout.createPaymentElement({ layout: 'tabs', paymentMethodOrder: ['apple_pay', 'google_pay', 'card', 'paypal', 'klarna'] });
     paymentEl.on('ready', () => $('#payment-element').classList.remove('co-skeleton'));
     paymentEl.mount('#payment-element');
 

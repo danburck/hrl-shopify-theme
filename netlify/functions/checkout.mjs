@@ -38,6 +38,8 @@ async function findCode(stripe, code) {
   return res.data.find((p) => p.metadata?.shop === 'hrl' && p.code.toLowerCase() === code.toLowerCase()) || null;
 }
 
+const PAYMENT_METHODS = ['card', 'paypal', 'klarna'];
+
 export default async (req) => {
   if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 });
 
@@ -69,7 +71,9 @@ export default async (req) => {
   const origin = new URL(req.url).origin;
 
   try {
-    const session = await stripe.checkout.sessions.create({
+    /* Card (with Apple Pay / Google Pay), PayPal and Klarna only. PayPal is dropped if it isn't activated on the Stripe account. */
+    const create = (types) => stripe.checkout.sessions.create({
+      allowed_payment_method_types: types,
       ui_mode: 'elements',
       mode: 'payment',
       line_items: [{
@@ -97,12 +101,19 @@ export default async (req) => {
       payment_intent_data: { metadata: meta },
       return_url: `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     });
+    let session;
+    try { session = await create(PAYMENT_METHODS); }
+    catch (e) {
+      if (!/paypal/i.test(e.message || '')) throw e;
+      console.warn('PayPal not available on this Stripe account, continuing without it');
+      session = await create(PAYMENT_METHODS.filter((t) => t !== 'paypal'));
+    }
     const c = promo?.promotion?.coupon;
     const discount = c ? { code: promo.code, label: c.percent_off ? `${c.percent_off}% off` : `€${euros(c.amount_off)} off` } : null;
     return Response.json({ clientSecret: session.client_secret, publishableKey, freeFrom: settings.shipping.freeFrom, maxQty, pickup: settings.shipping.pickup.enabled, discount });
   } catch (err) {
     console.error('Stripe checkout failed:', err.message);
-    return Response.json({ error: 'Checkout is unavailable right now. Please try again, or write to info@hyperreallove.com.' }, { status: 502 });
+    return Response.json({ error: 'Checkout is unavailable right now. Please try again, or write to info@hyperreallove.com.', ...(process.env.STRIPE_SECRET_KEY?.includes('_test_') ? { detail: err.message } : {}) }, { status: 502 });
   }
 };
 
