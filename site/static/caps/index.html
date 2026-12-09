@@ -8,8 +8,8 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/caps/proto.css">
 <style>
-  body { overflow: hidden; }
-  .stage { position: relative; height: 100svh; background: #121208 url(/caps/green-haze.webp) center/cover no-repeat; }
+  html, body { overflow: hidden; overscroll-behavior: none; }
+  .stage { position: relative; height: 100svh; overflow: hidden; background: #121208 url(/caps/green-haze.webp) center/cover no-repeat; }
   .stage::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,16,16,.5), rgba(16,16,16,0) 35%, rgba(16,16,16,0) 60%, rgba(16,16,16,.8)); }
   .word { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(120px, 22vw, 340px)/1 var(--title); text-transform: uppercase; color: rgba(255,251,41,.08); letter-spacing: -.02em; will-change: transform; user-select: none; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
@@ -34,7 +34,7 @@
   .side svg { width: 26px; height: 26px; fill: none; stroke: var(--yellow); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .side:hover { background: var(--yellow); } .side:hover svg { stroke: var(--ink); }
   .side.prev { left: 24px; } .side.next { right: 24px; }
-  @media (max-width: 700px) { .side { width: 44px; height: 44px; top: 64%; } .side.prev { left: 10px; } .side.next { right: 10px; } }
+  @media (max-width: 700px) { .side { display: none; } } /* phones switch by swiping or tapping a cap in the back */
   .p-buy.is-soldout { background: transparent; color: rgba(255,251,41,.6); border: 1px solid rgba(255,251,41,.4); cursor: not-allowed; pointer-events: none; }
   .p-buy.is-soldout:hover { transform: none; }
   .is-soldout-price { text-decoration: line-through; opacity: .55; }
