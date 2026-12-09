@@ -45,7 +45,7 @@
   --space-20: 80px;
 
   /* Layout */
-  --header-height: 80px; /* +24px to clear the yellow blob */
+  --header-height: 78px; /* same as the Caps page header */
   --announcement-height: 36px;
   --max-width: 1440px;
   --content-padding-x: 24px;
@@ -245,8 +245,8 @@ ul, ol {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  /* no max-width — logo and nav hug the viewport edges */
-  padding-inline: 20px;
+  /* no max-width — logo and nav hug the viewport edges, 28px in like the Caps page */
+  padding-inline: 28px;
   height: 100%;
   position: relative; /* for absolute blurb centering */
 }
@@ -1446,7 +1446,7 @@ a.product-page__cta {
 @media (max-width: 768px) {
   :root {
     --content-padding-x: 16px;
-    --header-height: 76px; /* +24px to match desktop increase */
+    --header-height: 78px;
   }
 
   /* ── Mobile header layout: hamburger(L) | HRL(C) | cart(R) ── */
@@ -2222,5 +2222,16 @@ a.product-page__cta {
   .page-journal-club__body      { padding-inline: 20px; }
 }
 
-/* Logo size on phones, same as the Caps page */
-@media (max-width: 700px) { .site-header__logo-img { height: 28px; } }
+/* Menu links: same box as on the Caps page, so the text sits at exactly the same height */
+.site-header__nav .nav-link { line-height: 22px; }
+
+/* Header on phones: the same as the Caps page (the master): logo left, Journal Club / Schedule / Caps right */
+@media (max-width: 768px) {
+  .site-header__menu-toggle, .site-header__mobile-cart { display: none; }
+  .site-header__logo { position: static; transform: none; }
+  .site-header__nav { display: flex; gap: 16px; }
+}
+@media (max-width: 700px) {
+  :root { --header-height: 72px; }
+  .site-header__logo-img { height: 28px; }
+}
