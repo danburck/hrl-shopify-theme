@@ -127,7 +127,30 @@ main{width:100%}
 .tag.me{background:var(--y);color:#101010}
 .mailtbl td{white-space:normal;vertical-align:top}
 pre.tpl{background:#f7f7f7;border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
-@media(max-width:760px){.app{grid-template-columns:56px minmax(0,1fr)}.rail{padding:12px 8px;align-items:center}.rail .lbl,.rail .logo small,.rail .store span{display:none}.rail a.it{width:40px;justify-content:center;padding:0}.rail .cnt{position:absolute;top:0;right:-2px;min-width:16px;height:16px;line-height:16px;font-size:10px}.rail .logo{margin:4px 0 14px}.panel{margin:6px 6px 6px 0;border-radius:12px}}
+.b.ok{background:#cdfee1;color:#0c5132}
+.cp{border:0;background:#f7f7f7;border-radius:6px;padding:5px 8px;cursor:copy;text-align:left;font:inherit;color:var(--strong);font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.cp:hover{background:#ebebeb}
+.dhl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;margin-top:12px;align-items:center;justify-items:start}
+.dhl label{color:var(--soft)}
+.lab{display:block;font-weight:600;margin:12px 0 5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.eur{position:relative}.eur::before{content:"€";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--soft)}.eur .field{padding-left:24px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.kv span{color:var(--soft)}.kv b{text-align:right}
+.chk{display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:500;cursor:pointer}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.ggrid .card+.card{margin-top:0}
+code.url{flex:1;background:#f7f7f7;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.setrow{display:flex;align-items:center;gap:12px;color:inherit}.setrow:hover{text-decoration:none;background:#fafafa}.setrow>span:nth-child(2){flex:1}.setrow .ico{font-size:20px}
+.zone{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
+aside>.card+.card{margin-top:14px}
+.lbl+.lbl{margin-top:14px}
+.rail .sub{display:flex;flex-direction:column;gap:2px}
+.rail .sub a.it{height:28px;padding-left:38px;font-weight:500;color:#b5b5b5}
+.rail .sub a.it[aria-current=page]{color:#fff}
+.rail hr{border:0;border-top:1px solid #262626;margin:8px 6px;width:auto}
+@media(max-width:900px){.ggrid,.row4{grid-template-columns:1fr 1fr}.zone{grid-template-columns:1fr 1fr}.zone>div:first-child{grid-column:1/-1}}
+@media(max-width:560px){.ggrid,.row4,.row2{grid-template-columns:1fr}.dhl{grid-template-columns:90px minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:56px minmax(0,1fr)}.rail{padding:12px 8px;align-items:center}.rail .lbl,.rail .logo small,.rail .store span,.rail .sub{display:none}.rail a.it{width:40px;justify-content:center;padding:0}.rail .cnt{position:absolute;top:0;right:-2px;min-width:16px;height:16px;line-height:16px;font-size:10px}.rail .logo{margin:4px 0 14px}.panel{margin:6px 6px 6px 0;border-radius:12px}}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip div:nth-child(3){border-right:0}.strip div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media(max-width:560px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div{border-right:0!important;border-bottom:1px solid var(--line)}.sum{grid-template-columns:80px minmax(0,1fr) auto}}
 </style>
@@ -136,9 +159,16 @@ pre.tpl{background:#f7f7f7;border:1px solid var(--line);border-radius:8px;paddin
 <div class="app">
 <nav class="rail" aria-label="Admin">
   <a class="logo" href="#" aria-label="HRL admin home">HRL <small>Admin</small></a>
-  <a class="it" href="#" id="nav-home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 9 10 3.8 16.5 9v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 13.5h5"/></svg><span class="lbl">Home</span></a>
-  <a class="it" href="#orders" id="nav-orders"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 11.5 5.2 5a1.5 1.5 0 0 1 1.4-1h6.8a1.5 1.5 0 0 1 1.4 1l1.7 6.5V15a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3.5 15z"/><path d="M3.5 11.5h3.8l.9 1.7h3.6l.9-1.7h3.8"/></svg><span class="lbl">Orders</span><span class="cnt" id="nav-cnt" hidden></span></a>
+  <a class="it" href="#" data-nav="home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 9 10 3.8 16.5 9v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 13.5h5"/></svg><span class="lbl">Home</span></a>
+  <a class="it" href="#orders" data-nav="orders"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 11.5 5.2 5a1.5 1.5 0 0 1 1.4-1h6.8a1.5 1.5 0 0 1 1.4 1l1.7 6.5V15a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3.5 15z"/><path d="M3.5 11.5h3.8l.9 1.7h3.6l.9-1.7h3.8"/></svg><span class="lbl">Orders</span><span class="cnt" id="nav-cnt" hidden></span></a>
+  <div class="sub" id="nav-sub-orders" hidden><a class="it" href="#labels" data-nav="labels"><span class="lbl">Shipping labels</span><span class="cnt" id="nav-lbl" hidden></span></a></div>
+  <a class="it" href="#products" data-nav="products"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10.5 3.5H16a.5.5 0 0 1 .5.5v5.5l-7 7-6-6z"/><circle cx="13" cy="7" r="1.2"/></svg><span class="lbl">Products</span></a>
+  <a class="it" href="#customers" data-nav="customers"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 16.5c.8-2.8 3.2-4.5 6-4.5s5.2 1.7 6 4.5"/></svg><span class="lbl">Customers</span></a>
+  <a class="it" href="#discounts" data-nav="discounts"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m7.5 12.5 5-5"/><circle cx="7.8" cy="7.8" r=".7"/><circle cx="12.2" cy="12.2" r=".7"/></svg><span class="lbl">Discounts</span></a>
+  <a class="it" href="#growth" data-nav="growth"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 16.5h13"/><path d="m4.5 13 4-4 3 3 4.5-5"/></svg><span class="lbl">Growth</span></a>
   <span class="sp"></span>
+  <a class="it" href="#settings" data-nav="settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M4.9 15.1l1.4-1.4M13.7 6.3l1.4-1.4"/></svg><span class="lbl">Settings</span></a>
+  <hr>
   <span class="store"><span class="me" aria-hidden="true">HRL</span><span>Hyper Real Love</span></span>
 </nav>
 <div class="panel" id="panel">
@@ -162,16 +192,24 @@ const tOnly = (v) => new Date(ts(v)).toLocaleTimeString('en-GB', { hour: '2-digi
 const COUNTRY = { DE: 'Germany', AT: 'Austria', NL: 'Netherlands', FR: 'France', IT: 'Italy', ES: 'Spain', BE: 'Belgium', DK: 'Denmark', PL: 'Poland', SE: 'Sweden', PT: 'Portugal', IE: 'Ireland', CZ: 'Czechia', FI: 'Finland', LU: 'Luxembourg', GR: 'Greece', HU: 'Hungary' };
 const addr = (n, a) => a ? [n, a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.state, COUNTRY[a.country] || a.country].filter(Boolean).join('\n') : '';
 const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
-const S = { orders: [], stats: {}, mode: 'test', payout: null, tab: 'all', q: '' };
+const S = { orders: [], stats: {}, mode: 'test', payout: null, tab: 'all', q: '', shop: null, shopError: '' };
 
 const label = (o) => o.number || '#' + o.id.slice(-8);
 const payB = (o) => o.payment === 'refunded' ? '<span class="b">Refunded</span>' : o.payment === 'partially_refunded' ? '<span class="b ref">Partially refunded</span>' : '<span class="b">Paid</span>';
 const fulB = (o) => o.fulfilment === 'open' ? '<span class="b open">Unfulfilled</span>' : '<span class="b">Fulfilled</span>';
 const method = (o) => o.delivery === 'pickup' ? 'Pickup' : `Shipping · ${esc(o.address?.country || '')}`;
 
+async function loadShop() {
+  try {
+    const r = await fetch('/admin/api/shop', { cache: 'no-store' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Could not load the shop settings');
+    S.shop = d; S.shopError = '';
+  } catch (e) { S.shopError = e.message; }
+}
 async function load(quiet) {
   try {
-    const r = await fetch('/admin/api/orders', { cache: 'no-store' });
+    const [r] = await Promise.all([fetch('/admin/api/orders', { cache: 'no-store' }), loadShop()]);
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Could not load orders');
     Object.assign(S, { orders: d.orders, stats: d.stats, mode: d.mode, payout: d.payout });
@@ -187,14 +225,25 @@ async function post(body) {
 }
 
 function route(keepScroll) {
-  const id = location.hash.slice(1);
-  const o = id && id !== 'orders' && S.orders.find((x) => x.id === id);
-  const page = o || id === 'orders' ? 'orders' : 'home';
-  if (o) orderPage(o); else if (page === 'orders') listPage(); else homePage();
-  $('nav-home').toggleAttribute('aria-current', page === 'home'); if (page === 'home') $('nav-home').setAttribute('aria-current', 'page');
-  $('nav-orders').toggleAttribute('aria-current', page === 'orders'); if (page === 'orders') $('nav-orders').setAttribute('aria-current', 'page');
+  const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const o = a && a.startsWith('cs_') && S.orders.find((x) => x.id === a);
+  const pages = {
+    orders: ['orders', 'Orders', listPage], labels: ['orders', 'Shipping labels', labelsPage],
+    products: ['products', 'Products', () => b ? productPage(b) : productsPage()],
+    customers: ['customers', 'Customers', () => b ? customerPage(b) : customersPage()],
+    discounts: ['discounts', 'Discounts', discountsPage], growth: ['growth', 'Growth', growthPage],
+    settings: ['settings', 'Settings', () => b === 'shipping' ? shippingSettingsPage() : settingsPage()],
+  };
+  let sec = 'home', title = 'Home';
+  if (o) { sec = 'orders'; title = label(o); orderPage(o); }
+  else if (pages[a]) { [sec, title] = pages[a]; pages[a][2](); }
+  else homePage();
+  const cur = a === 'labels' ? 'labels' : sec;
+  document.querySelectorAll('.rail [data-nav]').forEach((el) => { if (el.dataset.nav === cur) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
+  $('nav-sub-orders').hidden = sec !== 'orders';
   const n = S.stats.toFulfil || 0; $('nav-cnt').hidden = !n; $('nav-cnt').textContent = n;
-  document.title = (page === 'home' ? 'Home' : o ? label(o) : 'Orders') + ' · HRL admin';
+  const nl = labelOrders().length; $('nav-lbl').hidden = !nl; $('nav-lbl').textContent = nl;
+  document.title = title + ' · HRL admin';
   if (!keepScroll) $('panel').scrollTo(0, 0);
 }
 addEventListener('hashchange', () => route());
@@ -261,10 +310,10 @@ function homePage() {
     <h2>Your routine</h2>
     <div class="steps">
       <div><b>Shipping (DHL Warenpost)</b><ol>
-        <li>Open the order under <a href="#orders">Orders</a> (Unfulfilled tab). Copy the address.</li>
-        <li>Buy a Warenpost label in DHL's Online-Frankierung.</li>
+        <li>Open <a href="#labels">Orders → Shipping labels</a>. Every order to ship is there with the fields DHL asks for.</li>
+        <li>Click each field to copy it into DHL's Online-Frankierung and buy the Warenpost label.</li>
         <li>Pack, label, drop at a post box or DHL shop within 2–5 business days.</li>
-        <li>Paste the tracking number and click <b>Mark as shipped</b>.</li>
+        <li>Paste the tracking number on the label page and click <b>Mark as shipped</b>.</li>
         <li>Click <b>Email tracking to customer</b> and send.</li></ol></div>
       <div><b>Pickup</b><ol>
         <li>Open the order. It says "Local pick up".</li>
@@ -440,6 +489,403 @@ function refundModal(o, left, act) {
     if (!(cents > 0 && cents <= left)) return toast(`Enter an amount up to ${eur(left)}`);
     close(); act({ action: 'refund', amount: cents }, `Refunded ${eur(cents)}`);
   };
+}
+
+/* ---------- shared bits for the shop pages ---------- */
+const sdash = () => `https://dashboard.stripe.com/${S.mode === 'live' ? '' : 'test/'}`;
+const cents = (v) => { const n = parseFloat(String(v).replace(/\s|€/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
+const money = (c) => ((c || 0) / 100).toFixed(2).replace('.', ',');
+const net = (o) => o.total - o.refunded;
+const kept = () => S.orders.filter((o) => o.payment !== 'refunded');
+const copyBtn = (v, lbl) => `<button class="cp" data-copy="${esc(v)}" title="Copy">${esc(lbl ?? v) || '–'}</button>`;
+function wireCopy() {
+  document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async (e) => {
+    e.stopPropagation();
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast('Copied: ' + b.dataset.copy.slice(0, 40)); } catch { toast('Select the text to copy it'); }
+  });
+}
+function noShop() { $('main').innerHTML = `<p class="empty">${esc(S.shopError || 'Loading…')}</p>`; }
+const shopPost = async (body) => {
+  const r = await fetch('/admin/api/shop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  return d;
+};
+const capsLeft = (h = 'seeker') => { const p = S.shop?.settings?.products?.[h]; return p ? p.stockStart - (S.shop.sold?.[h] || 0) : null; };
+const statusB = (st) => st === 'active' ? '<span class="b ok">Active</span>' : st === 'soldout' ? '<span class="b ref">Sold out</span>' : '<span class="b">Draft</span>';
+
+/* ---------- shipping labels ---------- */
+const DHL_ONLINE = 'https://www.dhl.de/de/privatkunden/pakete-versenden/online-frankieren.html';
+function splitStreet(line) {
+  const m = String(line || '').match(/^(.*?)[\s,]+(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$/);
+  return m ? [m[1], m[2].replace(/\s+/g, '')] : [line || '', ''];
+}
+function labelOrders() { return S.orders.filter((o) => o.delivery !== 'pickup' && o.fulfilment === 'open' && o.payment !== 'refunded' && o.address); }
+function labelsPage() {
+  const list = labelOrders();
+  const w = S.shop?.settings?.products?.seeker?.weight || 0.2;
+  const snd = S.shop?.settings?.shipping?.sender;
+  $('main').innerHTML = `<div class="wrap">
+  <div class="head"><h1>Shipping labels</h1><span class="sp"></span>
+    ${list.length ? `<button class="btn" id="csv">Download CSV</button><button class="btn" id="print">Print address sheet</button>` : ''}
+    <a class="btn pri" href="${DHL_ONLINE}" target="_blank" rel="noopener">Open DHL Online-Frankierung</a></div>
+  <p class="sub">Every paid order that still needs shipping, with the fields DHL asks for. Click a field to copy it, buy the label at DHL, then paste the tracking number here.</p>
+  ${list.length ? list.map((o) => {
+    const a = o.address, [street, no] = splitStreet(a.line1), intl = a.country !== 'DE';
+    const kg = (w * o.quantity).toFixed(2).replace('.', ',');
+    return `<section class="card pad lbl" data-o="${esc(o.id)}">
+      <div class="ch" style="justify-content:space-between;flex-wrap:wrap"><span><a href="#${esc(o.id)}">${esc(label(o))}</a> · ${dShort(o.created)}</span>
+        <span class="tag">${intl ? 'Warenpost International' : 'Warenpost'} · ${o.quantity} cap${o.quantity === 1 ? '' : 's'} · ${kg} kg</span></div>
+      <div class="dhl">
+        <label>Name</label>${copyBtn(o.name)}
+        <label>Street</label>${copyBtn(street)}
+        <label>House no.</label>${copyBtn(no)}
+        ${a.line2 ? `<label>Address line 2</label>${copyBtn(a.line2)}` : ''}
+        <label>Postcode</label>${copyBtn(a.postal_code)}
+        <label>City</label>${copyBtn(a.city)}
+        <label>Country</label>${copyBtn(COUNTRY[a.country] || a.country)}
+        <label>Email</label>${copyBtn(o.email)}
+      </div>
+      <form class="actions" style="border:0;padding:12px 0 0" data-ship="${esc(o.id)}">
+        <input class="field" name="trk" placeholder="DHL tracking number" autocomplete="off" style="flex:1;min-width:200px">
+        <button class="btn pri" type="submit">Mark as shipped</button>
+      </form>
+    </section>`;
+  }).join('') : '<div class="card"><p class="empty">No labels to make. Every shipping order is sent.</p></div>'}
+  ${snd ? `<p class="hint" style="text-align:left">Sender on labels: ${esc([snd.name, snd.street, `${snd.zip} ${snd.city}`].join(', '))} · <a href="#settings/shipping">change</a></p>` : ''}
+  </div>`;
+  wireCopy();
+  document.querySelectorAll('[data-ship]').forEach((f) => f.onsubmit = async (e) => {
+    e.preventDefault();
+    const o = S.orders.find((x) => x.id === f.dataset.ship);
+    f.querySelectorAll('button').forEach((b) => b.disabled = true);
+    try { await post({ paymentIntent: o.paymentIntent, status: 'shipped', tracking: f.trk.value }); await load(); toast(`${label(o)} marked as shipped`); }
+    catch (err) { toast(err.message); f.querySelectorAll('button').forEach((b) => b.disabled = false); }
+  });
+  const c = $('csv'); if (c) c.onclick = () => {
+    const rows = [['Order', 'Name', 'Street', 'House number', 'Address line 2', 'Postcode', 'City', 'Country', 'Email', 'Weight kg', 'Product']];
+    list.forEach((o) => { const a = o.address, [st, no] = splitStreet(a.line1);
+      rows.push([label(o), o.name, st, no, a.line2 || '', a.postal_code, a.city, a.country, o.email, (w * o.quantity).toFixed(2), a.country === 'DE' ? 'Warenpost' : 'Warenpost International']); });
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+    Object.assign(document.createElement('a'), { href: u, download: `hrl-labels-${new Date().toISOString().slice(0, 10)}.csv` }).click();
+  };
+  const p = $('print'); if (p) p.onclick = () => {
+    const from = snd ? esc([snd.name, snd.street, `${snd.zip} ${snd.city}`].join(' · ')) : '';
+    const win = open('', '_blank');
+    win.document.write(`<!doctype html><title>HRL address sheet</title><style>body{font:15px/1.4 Helvetica,Arial,sans-serif;margin:12mm}.l{border:1px dashed #999;padding:8mm;margin:0 0 6mm;break-inside:avoid;width:100mm}.f{font-size:9px;color:#555;border-bottom:1px solid #ccc;padding-bottom:2mm;margin-bottom:3mm}.o{font-size:10px;color:#555;margin-top:3mm}</style>
+      ${list.map((o) => `<div class="l"><div class="f">${from}</div><div style="white-space:pre-line">${esc(addr(o.name, o.address))}</div><div class="o">${esc(label(o))} · ${o.quantity}× SEEKER</div></div>`).join('')}<script>print()<\/script>`);
+    win.document.close();
+  };
+}
+
+/* ---------- products ---------- */
+function productsPage() {
+  if (!S.shop) return noShop();
+  const ps = Object.entries(S.shop.settings.products);
+  $('main').innerHTML = `
+  <div class="head"><h1>Products</h1></div>
+  <div class="card"><div class="scroll"><table><thead><tr><th>Product</th><th>Status</th><th>Inventory</th><th class="num">Price</th><th class="num">Sold</th></tr></thead><tbody>
+  ${ps.map(([h, p]) => { const left = capsLeft(h);
+    return `<tr data-href="products/${esc(h)}" tabindex="0"><td><span class="item"><span class="thumb" aria-hidden="true"></span><b style="color:var(--strong)">${esc(p.title)}</b></span></td>
+      <td>${statusB(p.status)}</td><td style="${left < 1 ? 'color:var(--ref);font-weight:600' : ''}">${left} in stock</td><td class="num">${eur(p.price)}</td><td class="num">${S.shop.sold[h] || 0}</td></tr>`; }).join('')}
+  </tbody></table></div></div>
+  <p class="hint" style="text-align:left">Photos and the text on the product page are part of the site. Ask Claude to change those.</p>`;
+  wireRows();
+}
+
+function productPage(h) {
+  if (!S.shop) return noShop();
+  const p = S.shop.settings.products[h];
+  if (!p) { location.hash = 'products'; return; }
+  const sold = S.shop.sold[h] || 0, left = capsLeft(h);
+  const revenue = kept().reduce((n, o) => n + net(o) - o.shippingAmount, 0);
+  $('main').innerHTML = `<div class="wrap"><form id="pf">
+  <div class="head"><button type="button" class="back" id="back" aria-label="Back to products">‹</button><a class="crumb" href="#products">Products</a><span class="sp"></span>
+    <a class="btn" href="/${esc(h)}" target="_blank" rel="noopener">View</a><button class="btn pri" type="submit">Save</button></div>
+  <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">${esc(p.title)}</h1>${statusB(p.status)}</div>
+  <div class="grid">
+    <div>
+      <section class="card pad">
+        <label class="lab" for="p-title">Title</label><input class="field" id="p-title" value="${esc(p.title)}" maxlength="60">
+        <label class="lab" for="p-desc">Description on the invoice and in checkout</label><textarea class="field" id="p-desc" maxlength="400">${esc(p.description)}</textarea>
+        <p class="hint" style="text-align:left">The product page itself (photos, text) is edited with Claude.</p>
+      </section>
+      <section class="card pad">
+        <div class="ch">Price</div>
+        <div class="row2" style="margin-top:10px"><div><label class="lab" for="p-price">Price</label><div class="eur"><input class="field" id="p-price" inputmode="decimal" value="${money(p.price)}"></div></div>
+          <div><label class="lab">Tax</label><p style="margin:8px 0 0;color:var(--soft)">No VAT (§ 19 UStG, small business)</p></div></div>
+      </section>
+      <section class="card pad">
+        <div class="ch" style="justify-content:space-between">Inventory <span style="font-weight:500;color:var(--soft);font-size:12.5px">Inventory tracked</span></div>
+        <div class="inner"><div class="scroll" style="padding:0"><table><thead><tr><th>Location</th><th class="num">Sold</th><th class="num">Available</th></tr></thead><tbody>
+          <tr style="cursor:default"><td>HRL HQ, or at the next Journal Club</td><td class="num">${sold}</td>
+            <td class="num"><input class="field" id="p-avail" inputmode="numeric" value="${Math.max(0, left)}" style="width:90px;text-align:right"></td></tr></tbody></table></div></div>
+        <div class="row2" style="margin-top:12px"><div><label class="lab" for="p-max">Max per order</label><input class="field" id="p-max" inputmode="numeric" value="${p.maxPerOrder}"></div>
+          <div><label class="lab" for="p-w">Weight per cap (kg)</label><input class="field" id="p-w" inputmode="decimal" value="${String(p.weight).replace('.', ',')}"></div></div>
+        <p class="hint" style="text-align:left">When Available reaches 0 the site shows "Sold Out" and checkout stops taking orders. Refunded orders give the cap back.</p>
+      </section>
+    </div>
+    <aside>
+      <section class="card pad side">
+        <h3>Status</h3>
+        <select class="field" id="p-status"><option value="active">Active</option><option value="soldout">Sold out</option><option value="draft">Draft (hidden from checkout)</option></select>
+      </section>
+      <section class="card pad side">
+        <h3>Sales</h3>
+        <div class="kv"><span>Caps sold</span><b>${sold}</b></div>
+        <div class="kv"><span>Revenue (net, without shipping)</span><b>${eur(revenue)}</b></div>
+        <div class="kv"><span>Orders</span><b>${kept().length}</b></div>
+      </section>
+    </aside>
+  </div></form></div>`;
+  $('p-status').value = p.status;
+  $('back').onclick = () => { location.hash = 'products'; };
+  $('pf').onsubmit = async (e) => {
+    e.preventDefault();
+    const price = cents($('p-price').value);
+    if (!(price >= 50)) return toast('Enter a price, e.g. 65,00');
+    const btns = document.querySelectorAll('#pf button'); btns.forEach((b) => b.disabled = true);
+    try {
+      const d = await shopPost({ action: 'product', handle: h, product: { title: $('p-title').value, description: $('p-desc').value, price, status: $('p-status').value,
+        available: parseInt($('p-avail').value, 10), maxPerOrder: parseInt($('p-max').value, 10), weight: parseFloat($('p-w').value.replace(',', '.')) } });
+      S.shop.settings = d.settings; await load(); toast('Product saved');
+    } catch (err) { toast(err.message); btns.forEach((b) => b.disabled = false); }
+  };
+}
+
+/* ---------- customers ---------- */
+function customers() {
+  const m = new Map();
+  [...S.orders].sort((a, b) => a.created - b.created).forEach((o) => {
+    const k = (o.email || o.id).toLowerCase();
+    const c = m.get(k) || { key: k, email: o.email, name: '', orders: [], spent: 0, first: o.created, last: o.created, address: null, city: '', country: '' };
+    c.orders.push(o); c.spent += net(o); c.last = o.created; c.name = o.name || c.name;
+    const a = o.address || o.billing; if (a) { c.address = a; c.city = a.city || ''; c.country = a.country || ''; }
+    m.set(k, c);
+  });
+  return [...m.values()].sort((a, b) => b.last - a.last);
+}
+function customersPage() {
+  const q = (S.cq || '').toLowerCase();
+  const all = customers(), list = all.filter((c) => !q || [c.name, c.email, c.city].join(' ').toLowerCase().includes(q));
+  $('main').innerHTML = `
+  <div class="head"><h1>Customers</h1><span class="sp"></span><button class="btn" id="ccsv">Export</button></div>
+  <div class="card">
+    <div class="bar"><input class="search" id="cq" type="search" placeholder="Search customers" value="${esc(S.cq || '')}" aria-label="Search customers"></div>
+    ${list.length ? `<div class="scroll"><table><thead><tr><th>Customer name</th><th>Email</th><th>Location</th><th class="num">Orders</th><th class="num">Amount spent</th><th>Last order</th></tr></thead><tbody>
+    ${list.map((c) => `<tr data-href="customers/${encodeURIComponent(c.key)}" tabindex="0"><td class="ord">${esc(c.name || '–')}</td><td>${esc(c.email)}</td>
+      <td>${esc([c.city, COUNTRY[c.country] || c.country].filter(Boolean).join(', '))}</td><td class="num">${c.orders.length}</td><td class="num">${eur(c.spent)}</td><td>${dShort(c.last)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="empty">No customers yet.</p>'}
+  </div>
+  <p class="hint" style="text-align:left">${all.length} customer${all.length === 1 ? '' : 's'}, from the orders in Stripe. Newsletter subscribers live in <a href="https://app.kit.com/subscribers" target="_blank" rel="noopener">Kit</a>. The one Shopify customer (order #1001) is in the Shopify export.</p>`;
+  wireRows();
+  $('cq').oninput = (e) => { S.cq = e.target.value; const p = e.target.selectionStart; customersPage(); $('cq').focus(); $('cq').setSelectionRange(p, p); };
+  $('ccsv').onclick = () => {
+    const rows = [['Name', 'Email', 'City', 'Country', 'Orders', 'Amount spent EUR', 'First order', 'Last order']].concat(all.map((c) =>
+      [c.name, c.email, c.city, c.country, c.orders.length, money(c.spent), new Date(c.first * 1000).toISOString().slice(0, 10), new Date(c.last * 1000).toISOString().slice(0, 10)]));
+    const u = URL.createObjectURL(new Blob(['﻿' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n')], { type: 'text/csv' }));
+    Object.assign(document.createElement('a'), { href: u, download: 'hrl-customers.csv' }).click();
+  };
+}
+function customerPage(key) {
+  const c = customers().find((x) => x.key === key);
+  if (!c) { location.hash = 'customers'; return; }
+  const since = Math.max(0, Math.round((Date.now() / 1000 - c.first) / 86400));
+  $('main').innerHTML = `<div class="wrap">
+  <div class="head"><button class="back" id="back" aria-label="Back to customers">‹</button><a class="crumb" href="#customers">Customers</a><span class="sp"></span>
+    <a class="btn" href="mailto:${esc(c.email)}">Email customer</a></div>
+  <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">${esc(c.name || c.email)}</h1></div>
+  <div class="grid"><div>
+    <div class="card strip" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div><span>Amount spent</span><b>${eur(c.spent)}</b></div><div><span>Orders</span><b>${c.orders.length}</b></div>
+      <div><span>Customer since</span><b>${since < 1 ? 'Today' : since < 60 ? `${since} day${since === 1 ? '' : 's'}` : dLong(c.first)}</b></div></div>
+    <section class="card"><div class="pad" style="padding-bottom:4px"><div class="ch">Orders</div></div>
+      <div class="scroll"><table><thead><tr><th>Order</th><th>Date</th><th class="num">Total</th><th>Payment</th><th>Fulfillment</th></tr></thead><tbody>
+      ${[...c.orders].reverse().map((o) => `<tr data-href="${esc(o.id)}" tabindex="0"><td class="ord">${esc(label(o))}</td><td>${dShort(o.created)}</td><td class="num">${eur(o.total)}</td><td>${payB(o)}</td><td>${fulB(o)}</td></tr>`).join('')}
+      </tbody></table></div></section>
+  </div>
+  <aside class="card side">
+    <div class="pad"><h3>Contact information</h3><div><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div></div>
+    <div class="pad"><h3>Default address</h3><p class="addr">${c.address ? esc(addr(c.name, c.address)) : '<span style="color:var(--soft)">No address</span>'}</p></div>
+    <div class="pad"><h3>Where they came from</h3><p style="margin:0">${esc(srcName(c.orders[0]))}${c.orders[0].code ? ` · code ${esc(c.orders[0].code)}` : ''}</p></div>
+  </aside></div></div>`;
+  $('back').onclick = () => { location.hash = 'customers'; };
+  wireRows();
+}
+
+/* ---------- discounts ---------- */
+function dStatus(d) {
+  if (!d.active) return '<span class="b">Deactivated</span>';
+  if (d.expiresAt && d.expiresAt * 1000 < Date.now()) return '<span class="b">Expired</span>';
+  if (d.maxRedemptions && d.timesRedeemed >= d.maxRedemptions) return '<span class="b">Used up</span>';
+  return '<span class="b ok">Active</span>';
+}
+const dValue = (d) => d.percentOff ? `${d.percentOff}% off` : `€${money(d.amountOff)} off`;
+function discountsPage() {
+  if (!S.shop) return noShop();
+  const ds = S.shop.discounts;
+  $('main').innerHTML = `
+  <div class="head"><h1>Discounts</h1><span class="sp"></span><button class="btn pri" id="newd">Create discount</button></div>
+  <div class="card">${ds.length ? `<div class="scroll"><table><thead><tr><th>Code</th><th>Discount</th><th>Status</th><th class="num">Used</th><th class="num">Revenue</th><th>Expires</th><th></th></tr></thead><tbody>
+    ${ds.map((d) => { const os = kept().filter((o) => o.code === d.code);
+      return `<tr style="cursor:default"><td class="ord">${copyBtn(d.code)}</td><td>${dValue(d)}${d.oncePerCustomer ? ' · first order only' : ''}</td><td>${dStatus(d)}</td>
+      <td class="num">${d.timesRedeemed}${d.maxRedemptions ? ` / ${d.maxRedemptions}` : ''}</td><td class="num">${eur(os.reduce((n, o) => n + net(o), 0))}</td>
+      <td>${d.expiresAt ? dLong(d.expiresAt) : '–'}</td><td class="num"><button class="mini" data-toggle="${esc(d.id)}" data-on="${d.active ? 0 : 1}">${d.active ? 'Deactivate' : 'Activate'}</button></td></tr>`; }).join('')}
+    </tbody></table></div>` : '<p class="empty">No discount codes yet. Create one for a launch, a Journal Club night or a friend.</p>'}</div>
+  <p class="hint" style="text-align:left">Buyers type the code at checkout. Codes take money off the caps, not off shipping. Deactivating stops new uses and can be undone.</p>`;
+  wireCopy();
+  document.querySelectorAll('[data-toggle]').forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    try { await shopPost({ action: 'discount-active', id: b.dataset.toggle, active: b.dataset.on === '1' }); await loadShop(); route(true); toast(b.dataset.on === '1' ? 'Code activated' : 'Code deactivated'); }
+    catch (e) { toast(e.message); b.disabled = false; }
+  });
+  $('newd').onclick = discountModal;
+}
+function discountModal() {
+  const m = $('modal');
+  const gen = () => 'HRL-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  m.innerHTML = `<form><h2>Create discount code</h2><div class="pad">
+    <label class="lab" for="d-code">Code</label>
+    <div style="display:flex;gap:8px"><input class="field" id="d-code" required maxlength="30" style="text-transform:uppercase" placeholder="JOURNALCLUB"><button type="button" class="btn" id="d-gen">Generate</button></div>
+    <div class="row2"><div><label class="lab" for="d-kind">Type</label><select class="field" id="d-kind"><option value="percent">Percentage</option><option value="amount">Fixed amount (€)</option></select></div>
+      <div><label class="lab" for="d-val">Value</label><input class="field" id="d-val" inputmode="decimal" required placeholder="10"></div></div>
+    <div class="row2"><div><label class="lab" for="d-max">Limit total uses</label><input class="field" id="d-max" inputmode="numeric" placeholder="No limit"></div>
+      <div><label class="lab" for="d-exp">Ends on</label><input class="field" id="d-exp" type="date"></div></div>
+    <label class="chk"><input type="checkbox" id="d-once"> Only for a customer's first order</label>
+  </div><div class="actions"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn pri" type="submit">Create</button></div></form>`;
+  m.classList.add('on'); $('d-code').focus();
+  const close = () => m.classList.remove('on');
+  $('cancel').onclick = close; m.onclick = (e) => { if (e.target === m) close(); };
+  $('d-gen').onclick = () => { $('d-code').value = gen(); };
+  m.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const kind = $('d-kind').value, raw = $('d-val').value;
+    const value = kind === 'percent' ? parseInt(raw, 10) : cents(raw);
+    const btns = m.querySelectorAll('button'); btns.forEach((b) => b.disabled = true);
+    try {
+      await shopPost({ action: 'discount', code: $('d-code').value, kind, value, maxRedemptions: parseInt($('d-max').value, 10) || 0, expiresAt: $('d-exp').value, oncePerCustomer: $('d-once').checked });
+      close(); await loadShop(); route(true); toast('Discount code created');
+    } catch (err) { toast(err.message); btns.forEach((b) => b.disabled = false); }
+  };
+}
+
+/* ---------- growth ---------- */
+const SRC = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', linkedin: 'LinkedIn', google: 'Google', reddit: 'Reddit', youtube: 'YouTube', kit: 'Kit newsletter', newsletter: 'Newsletter', whatsapp: 'WhatsApp' };
+function srcName(o) {
+  const s = o?.source || {};
+  if (!s.utm_source && !s.referrer) return o && o.created < ATTR_FROM ? 'Not tracked yet' : 'Direct';
+  const n = SRC[s.utm_source] || s.utm_source || s.referrer;
+  return s.utm_medium ? `${n} · ${s.utm_medium}` : n;
+}
+const ATTR_FROM = Date.UTC(2026, 11, 9) / 1000; // tracking started with this release
+function groupBy(os, key) {
+  const m = new Map();
+  os.forEach((o) => { const k = key(o); if (!k) return; const g = m.get(k) || { k, orders: 0, items: 0, revenue: 0 }; g.orders++; g.items += o.quantity; g.revenue += net(o); m.set(k, g); });
+  return [...m.values()].sort((a, b) => b.revenue - a.revenue);
+}
+const gTable = (title, rows, head, empty) => `<section class="card"><div class="pad" style="padding-bottom:4px"><div class="ch">${title}</div></div>
+  ${rows.length ? `<div class="scroll"><table><thead><tr><th>${head}</th><th class="num">Orders</th><th class="num">Caps</th><th class="num">Revenue</th></tr></thead><tbody>
+  ${rows.map((r) => `<tr style="cursor:default"><td>${esc(r.k)}</td><td class="num">${r.orders}</td><td class="num">${r.items}</td><td class="num">${eur(r.revenue)}</td></tr>`).join('')}</tbody></table></div>`
+  : `<p class="empty" style="padding:22px">${empty}</p>`}</section>`;
+function growthPage() {
+  const os = kept(), tracked = os.filter((o) => o.source?.utm_source || o.source?.referrer);
+  const top = groupBy(tracked, srcName)[0];
+  const coded = os.filter((o) => o.code);
+  $('main').innerHTML = `
+  <div class="head"><h1>Growth</h1></div>
+  <div class="card strip" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div><span>Orders</span><b>${os.length}</b></div>
+    <div><span>From a known source</span><b>${tracked.length}</b></div>
+    <div><span>Top source</span><b>${top ? esc(top.k) : '–'}</b></div>
+    <div><span>With a discount code</span><b>${coded.length}</b></div></div>
+  <div class="ggrid">
+    ${gTable('Sales by channel', groupBy(os, srcName), 'Channel', 'No orders yet.')}
+    ${gTable('Sales by campaign', groupBy(os, (o) => o.source?.utm_campaign), 'Campaign', 'No orders from a campaign link yet. Make one below.')}
+    ${gTable('Sales by discount code', groupBy(os, (o) => o.code), 'Code', 'No orders with a code yet.')}
+    ${gTable('Sales by landing page', groupBy(os, (o) => o.source?.landing), 'First page they saw', 'Shows once tracked orders come in.')}
+  </div>
+  <section class="card pad" style="margin-top:14px">
+    <div class="ch">Campaign link builder</div>
+    <p style="color:var(--soft);margin:4px 0 12px">Use a tagged link in your Instagram bio, a story, the newsletter or a flyer QR code, and the orders it brings show up above under its name.</p>
+    <div class="row4">
+      <div><label class="lab" for="u-page">Page</label><select class="field" id="u-page"><option value="/seeker">Cap (/seeker)</option><option value="/">Home</option><option value="/journal-club">Journal Club</option><option value="/schedule">Schedule</option></select></div>
+      <div><label class="lab" for="u-src">Source</label><input class="field" id="u-src" list="u-srcs" value="instagram"><datalist id="u-srcs">${Object.keys(SRC).map((k) => `<option value="${k}">`).join('')}</datalist></div>
+      <div><label class="lab" for="u-med">Medium</label><input class="field" id="u-med" list="u-meds" value="social"><datalist id="u-meds"><option value="social"><option value="bio"><option value="story"><option value="email"><option value="qr"><option value="paid"></datalist></div>
+      <div><label class="lab" for="u-camp">Campaign</label><input class="field" id="u-camp" placeholder="winter-drop"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;align-items:center"><code class="url" id="u-out"></code><button class="btn" id="u-copy">Copy link</button></div>
+  </section>
+  <p class="hint" style="text-align:left">How it works: when someone arrives from another site or a tagged link, the site remembers that source in their browser tab (no cookie, nothing personal) and sends it with the checkout. Orders before ${dLong(ATTR_FROM)} show as "Not tracked yet". Visitor numbers aren't tracked.</p>`;
+  const slug = (v) => v.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const upd = () => {
+    const u = new URL('https://hyperreallove.com' + $('u-page').value);
+    [['utm_source', 'u-src'], ['utm_medium', 'u-med'], ['utm_campaign', 'u-camp']].forEach(([k, id]) => { const v = slug($(id).value); if (v) u.searchParams.set(k, v); });
+    $('u-out').textContent = u.toString();
+  };
+  ['u-page', 'u-src', 'u-med', 'u-camp'].forEach((id) => { $(id).oninput = upd; });
+  upd();
+  $('u-copy').onclick = async () => { try { await navigator.clipboard.writeText($('u-out').textContent); toast('Link copied'); } catch { toast('Select the link to copy it'); } };
+}
+
+/* ---------- settings ---------- */
+function settingsPage() {
+  const sh = S.shop?.settings?.shipping;
+  $('main').innerHTML = `<div class="wrap">
+  <div class="head"><h1>Settings</h1></div>
+  <a class="card pad setrow" href="#settings/shipping"><span class="ico">🚚</span><span><b>Shipping and delivery</b><br><span style="color:var(--soft)">${sh ? `Germany ${eur(sh.de.amount)} · EU ${eur(sh.eu.amount)} · free over ${eur(sh.freeFrom)} · pickup ${sh.pickup.enabled ? 'on' : 'off'}` : 'Rates, free shipping, pickup, sender address'}</span></span><span aria-hidden="true">›</span></a>
+  <section class="card pad" style="margin-top:14px">
+    <div class="ch">Store details</div>
+    <div class="kv" style="margin-top:10px"><span>Store name</span><b>Hyper Real Love</b></div>
+    <div class="kv"><span>Contact email</span><b>info@hyperreallove.com</b></div>
+    <div class="kv"><span>Business address</span><b>Bouchéstraße 53, 12059 Berlin</b></div>
+    <div class="kv"><span>Currency</span><b>Euro (EUR €)</b></div>
+    <div class="kv"><span>Invoices</span><b>Stripe, numbered HRL-…, no VAT (§ 19 UStG)</b></div>
+    <div class="kv"><span>Payments</span><b>Stripe · ${S.mode === 'live' ? 'live' : 'test mode'}</b></div>
+    <p class="hint" style="text-align:left;margin-top:10px">Store details, policies and email wording are part of the site and Stripe. Ask Claude to change them. Customer emails: <a href="${sdash()}settings/emails" target="_blank" rel="noopener">Stripe → Customer emails</a>, contact details: <a href="${sdash()}settings/public" target="_blank" rel="noopener">Stripe → Public details</a>.</p>
+  </section></div>`;
+}
+function shippingSettingsPage() {
+  if (!S.shop) return noShop();
+  const sh = S.shop.settings.shipping, s = sh.sender;
+  const zone = (id, name, z, svc) => `<div class="zone"><div><b>${name}</b><br><span style="color:var(--soft)">${svc}</span></div>
+    <div><label class="lab" for="${id}-a">Rate</label><div class="eur"><input class="field" id="${id}-a" inputmode="decimal" value="${money(z.amount)}"></div></div>
+    <div><label class="lab" for="${id}-min">Delivery, business days</label><div style="display:flex;gap:6px;align-items:center"><input class="field" id="${id}-min" inputmode="numeric" value="${z.min}" style="width:64px">–<input class="field" id="${id}-max" inputmode="numeric" value="${z.max}" style="width:64px"></div></div></div>`;
+  $('main').innerHTML = `<div class="wrap"><form id="sf">
+  <div class="head"><button type="button" class="back" id="back" aria-label="Back to settings">‹</button><a class="crumb" href="#settings">Settings</a><span class="sp"></span><button class="btn pri" type="submit">Save</button></div>
+  <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">Shipping and delivery</h1></div>
+  <section class="card pad">
+    <div class="ch">Shipping rates</div>
+    ${zone('de', 'Germany', sh.de, 'DHL Warenpost')}
+    ${zone('eu', 'European Union', sh.eu, 'DHL Warenpost International')}
+    <div class="zone"><div><b>Free shipping</b><br><span style="color:var(--soft)">On orders from this amount (caps only)</span></div>
+      <div><label class="lab" for="free">Free from</label><div class="eur"><input class="field" id="free" inputmode="decimal" value="${money(sh.freeFrom)}"></div></div><div></div></div>
+  </section>
+  <section class="card pad">
+    <div class="ch" style="justify-content:space-between">Pickup <label class="chk" style="margin:0"><input type="checkbox" id="pu-on" ${sh.pickup.enabled ? 'checked' : ''}> Offer pickup at checkout</label></div>
+    <label class="lab" for="pu-name">What buyers see at checkout</label><input class="field" id="pu-name" maxlength="90" value="${esc(sh.pickup.name)}">
+  </section>
+  <section class="card pad">
+    <div class="ch">Ship from</div><p style="color:var(--soft);margin:4px 0 0">Printed as sender on the address sheet under Orders → Shipping labels.</p>
+    <div class="row2"><div><label class="lab" for="s-name">Name</label><input class="field" id="s-name" value="${esc(s.name)}"></div><div><label class="lab" for="s-street">Street and number</label><input class="field" id="s-street" value="${esc(s.street)}"></div></div>
+    <div class="row2"><div><label class="lab" for="s-zip">Postcode</label><input class="field" id="s-zip" value="${esc(s.zip)}"></div><div><label class="lab" for="s-city">City</label><input class="field" id="s-city" value="${esc(s.city)}"></div></div>
+  </section>
+  <p class="hint" style="text-align:left">Changes apply to the next checkout. The <a href="/shipping-policy" target="_blank" rel="noopener">shipping policy page</a> lists these rates too: ask Claude to update it when you change them. Countries outside the EU aren't offered.</p>
+  </form></div>`;
+  $('back').onclick = () => { location.hash = 'settings'; };
+  $('sf').onsubmit = async (e) => {
+    e.preventDefault();
+    const z = (id) => ({ amount: cents($(id + '-a').value), min: parseInt($(id + '-min').value, 10), max: parseInt($(id + '-max').value, 10) });
+    const shipping = { de: z('de'), eu: z('eu'), freeFrom: cents($('free').value), pickup: { enabled: $('pu-on').checked, name: $('pu-name').value },
+      sender: { name: $('s-name').value, street: $('s-street').value, zip: $('s-zip').value, city: $('s-city').value, country: 'DE' } };
+    const btns = document.querySelectorAll('#sf button'); btns.forEach((b) => b.disabled = true);
+    try { const d = await shopPost({ action: 'shipping', shipping }); S.shop.settings = d.settings; toast('Shipping settings saved'); shippingSettingsPage(); }
+    catch (err) { toast(err.message); btns.forEach((b) => b.disabled = false); }
+  };
+}
+
+function wireRows() {
+  document.querySelectorAll('tr[data-href]').forEach((r) => { r.onclick = () => { location.hash = r.dataset.href; }; r.onkeydown = (e) => { if (e.key === 'Enter') location.hash = r.dataset.href; }; });
 }
 
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('modal').classList.remove('on'); $('menu')?.classList.remove('on'); } });

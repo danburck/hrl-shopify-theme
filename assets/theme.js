@@ -195,3 +195,34 @@ function closeDrawer(drawerEl, overlayEl) {
    (Pure CSS handles this — sticky header + relative announcement)
    Nothing JS needed here, but left as hook for future logic
    ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   Order attribution: where did this visit come from?
+   Kept in sessionStorage for this tab only (no cookie, nothing
+   personal) and sent with the checkout, so Admin → Growth can
+   show which links and channels bring orders.
+   ------------------------------------------------------------ */
+(function () {
+  try {
+    var KEY = 'hrl_src';
+    var q = new URLSearchParams(location.search);
+    var ref = document.referrer ? new URL(document.referrer) : null;
+    var external = ref && !/(^|\.)hyperreallove\.com$/.test(ref.hostname) && ref.hostname !== location.hostname;
+    var touch = null;
+    if (q.get('utm_source') || q.get('utm_campaign')) {
+      touch = { source: q.get('utm_source') || '', medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' };
+    } else if (q.get('ref')) {
+      touch = { source: q.get('ref'), medium: 'link', campaign: '' };
+    } else if (external) {
+      var host = ref.hostname.replace(/^(www|l|lm|m)\./, '');
+      var social = /instagram|facebook|tiktok|linkedin|t\.co|twitter|x\.com|reddit|youtube|threads/.test(host);
+      var search = /google\.|bing\.|duckduckgo|ecosia|yahoo\.|startpage/.test(host);
+      touch = { source: host.split('.').slice(-2, -1)[0] || host, medium: social ? 'social' : search ? 'organic' : 'referral', campaign: '' };
+    }
+    if (touch) {
+      touch.referrer = ref ? ref.hostname : '';
+      touch.landing = location.pathname;
+      sessionStorage.setItem(KEY, JSON.stringify(touch));
+    }
+  } catch (e) { /* storage blocked: no attribution */ }
+})();

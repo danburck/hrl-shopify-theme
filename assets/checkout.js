@@ -6,7 +6,11 @@
 
 (function () {
   const PRODUCT = 'seeker';
-  const FREE_SHIPPING_FROM = 10000; // cents: free shipping on orders over €100
+  let FREE_SHIPPING_FROM = 10000; // cents; the API sends the value set in Admin → Settings → Shipping
+  let MAX_QTY = 5;
+  let code = '';       // applied discount code
+  let discount = null; // { code, label } from the API
+  const attribution = (() => { try { return JSON.parse(sessionStorage.getItem('hrl_src')); } catch (e) { return null; } })();
   const KIT_FORM = 'https://app.kit.com/forms/9524089/subscriptions';
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -97,6 +101,13 @@
       $('[data-line]').textContent = item.subtotal.amount;
     }
     $('[data-subtotal]').textContent = s.total.subtotal.amount;
+    const off = s.total.discount && s.total.discount.minorUnitsAmount;
+    $('[data-discount-row]').hidden = !off;
+    if (off) {
+      $('[data-discount]').textContent = '−' + s.total.discount.amount.replace(/^-/, '');
+      $('[data-code]').innerHTML = '';
+      $('[data-code]').append(code, Object.assign(document.createElement('button'), { type: 'button', textContent: '×', title: 'Remove code', onclick: () => applyCode('') }));
+    }
     const shipEl = $('[data-shipping]');
     // Like Shopify: no shipping cost (and a total without it) until there is an address to ship to
     const hasAddress = delivery === 'pickup' || !!shipAddress;
@@ -177,9 +188,15 @@
     const sessionPromise = (first && window.HRL_SESSION) ? window.HRL_SESSION : fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ product: PRODUCT, delivery }),
-    }).then((r) => r.json().then((d) => { if (!r.ok) throw new Error(d.error); return d; }));
+      body: JSON.stringify({ product: PRODUCT, delivery, code, attribution }),
+    }).then((r) => r.json().then((d) => { if (!r.ok) throw Object.assign(new Error(d.error), d); return d; }));
     first = false;
+    sessionPromise.then((d) => {
+      if (d.freeFrom != null) FREE_SHIPPING_FROM = d.freeFrom;
+      if (d.maxQty) MAX_QTY = d.maxQty;
+      discount = d.discount || null;
+      if (d.pickup === false) $$('.co-toggle [data-delivery="pickup"]').forEach((b) => { b.hidden = true; });
+    }, () => {});
 
     const fail = (err) => {
       setBusy(false);
@@ -285,11 +302,40 @@
     btn.addEventListener('click', async () => {
       if (!actions || !session) return;
       const item = session.lineItems[0];
-      const qty = Math.min(5, Math.max(1, item.quantity + Number(btn.dataset.step)));
+      const qty = Math.min(MAX_QTY, Math.max(1, item.quantity + Number(btn.dataset.step)));
       if (qty === item.quantity) return;
       const res = await actions.updateLineItemQuantity({ lineItem: item.id, quantity: qty });
       if (res.type === 'error') showError(res.error.message);
     });
+  });
+
+  /* Discount code: a new session with the code (checked against Admin → Discounts) */
+  function codeMessage(msg, isError) {
+    const el = $('#code-msg');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+    el.classList.toggle('is-error', !!isError);
+  }
+  async function applyCode(next) {
+    if (busy) return;
+    if (next) {
+      $('#code-apply').disabled = true;
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product: PRODUCT, delivery, code: next, checkCode: true }) }).catch(() => null);
+      $('#code-apply').disabled = false;
+      if (!r || !r.ok) { codeMessage(r ? ((await r.json().catch(() => ({}))).error || 'This discount code isn\'t valid.') : 'Could not check the code. Try again.', true); return; }
+    }
+    code = next;
+    codeMessage('');
+    if (next) $('#code').value = '';
+    ['#shipping-address', '#billing-address', '#payment-element'].forEach((sel) => $(sel).classList.add('co-skeleton'));
+    teardown();
+    await start();
+    if (code && discount) codeMessage(`${discount.code}: ${discount.label} applied.`);
+  }
+  $('#code-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('#code').value.trim().toUpperCase();
+    if (v && v !== code) applyCode(v);
   });
 
   emailInput.addEventListener('change', async () => {

@@ -12,16 +12,9 @@
  *      ADMIN_PASSWORD, STOCK_START (caps available when the new shop opened, default 49).
  */
 import Stripe from 'stripe';
+import { authorised, getSettings, modeOf } from '../lib/shop.mjs';
 
 const STATUSES = ['open', 'shipped', 'picked_up'];
-
-function authorised(req) {
-  const password = process.env.ADMIN_PASSWORD;
-  const header = req.headers.get('authorization') || '';
-  if (!password || !header.startsWith('Basic ')) return false;
-  try { return Buffer.from(header.slice(6), 'base64').toString().split(':').slice(1).join(':') === password; }
-  catch { return false; }
-}
 
 function toOrder(s) {
   const pi = typeof s.payment_intent === 'object' ? s.payment_intent : null;
@@ -66,6 +59,10 @@ function toOrder(s) {
     withdrawalAt: cust?.metadata?.withdrawal_received_at || '',
     withdrawalItems: cust?.metadata?.withdrawal_items || '',
     customerId: cust?.id || null,
+    discount: s.total_details?.amount_discount || 0,
+    code: s.metadata?.code || '',
+    source: { utm_source: s.metadata?.utm_source || '', utm_medium: s.metadata?.utm_medium || '', utm_campaign: s.metadata?.utm_campaign || '',
+      referrer: s.metadata?.referrer || '', landing: s.metadata?.landing || '' },
   };
 }
 
@@ -87,20 +84,19 @@ async function listOrders(stripe) {
   return orders;
 }
 
-function statsFor(orders) {
+function statsFor(orders, stockStart) {
   const now = new Date();
   const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) / 1000;
   const net = (o) => o.total - o.refunded;
   const kept = orders.filter((o) => o.payment !== 'refunded');
   const sold = kept.reduce((n, o) => n + o.quantity, 0);
-  const start = Number(process.env.STOCK_START || 49);
   return {
     revenueMonth: orders.filter((o) => o.created >= monthStart).reduce((n, o) => n + net(o), 0),
     revenueAll: orders.reduce((n, o) => n + net(o), 0),
     orders: orders.length,
     toFulfil: kept.filter((o) => o.fulfilment === 'open').length,
     capsSold: sold,
-    capsLeft: start - sold,
+    capsLeft: stockStart - sold,
   };
 }
 
@@ -113,14 +109,14 @@ export default async (req) => {
 
   try {
     if (req.method === 'GET') {
-      const orders = await listOrders(stripe);
+      const [orders, settings] = await Promise.all([listOrders(stripe), getSettings(modeOf(key))]);
       let payout = null;
       try {
         const b = await stripe.balance.retrieve();
         const eur = (arr) => (arr || []).filter((x) => x.currency === 'eur').reduce((n, x) => n + x.amount, 0);
         payout = { available: eur(b.available), pending: eur(b.pending) };
       } catch { /* key without balance access */ }
-      return Response.json({ mode: key.includes('_live_') ? 'live' : 'test', stats: statsFor(orders), payout, orders }, { headers });
+      return Response.json({ mode: key.includes('_live_') ? 'live' : 'test', stats: statsFor(orders, settings.products.seeker.stockStart), payout, orders }, { headers });
     }
 
     if (req.method === 'POST') {

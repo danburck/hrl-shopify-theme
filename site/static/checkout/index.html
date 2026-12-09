@@ -16,7 +16,7 @@
     window.HRL_SESSION = fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ product: 'seeker', delivery: 'ship' })
+      body: JSON.stringify({ product: 'seeker', delivery: 'ship', attribution: (function () { try { return JSON.parse(sessionStorage.getItem('hrl_src')); } catch (e) { return null; } })() })
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); });
   </script>
   <script src="https://js.stripe.com/endive/stripe.js" async></script>
@@ -123,8 +123,14 @@
           </div>
           <div class="co-item__price" data-line>€65.00</div>
         </div>
+        <form class="co-code" id="code-form">
+          <input class="co-input" id="code" name="code" placeholder="Discount code" autocomplete="off" autocapitalize="characters" aria-label="Discount code">
+          <button type="submit" id="code-apply">Apply</button>
+        </form>
+        <p class="co-code__msg" id="code-msg" role="status" hidden></p>
         <dl class="co-totals">
           <div><dt>Subtotal</dt><dd data-subtotal>€65.00</dd></div>
+          <div data-discount-row hidden><dt>Discount <span class="co-code__tag" data-code></span></dt><dd data-discount></dd></div>
           <div><dt>Shipping</dt><dd data-shipping class="co-muted">Enter shipping address</dd></div>
           <div class="co-totals__total"><dt>Total</dt><dd><small>EUR</small> <strong data-total>€65.00</strong></dd></div>
         </dl>

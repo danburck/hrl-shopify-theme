@@ -132,6 +132,14 @@ a { color: var(--yellow); }
 }
 
 .co-totals { margin: 24px 0 0; }
+.co-code { display: flex; gap: 10px; margin-top: 22px; }
+.co-code .co-input { height: 46px; border-color: #cfcfcf; }
+.co-code button { flex: none; height: 46px; padding: 0 16px; border: 1px solid #cfcfcf; border-radius: var(--radius); background: #ededed; color: var(--black); font: inherit; font-weight: 600; cursor: pointer; }
+.co-code button:disabled { opacity: .5; cursor: default; }
+.co-code__msg { margin: 8px 0 0; font-size: 13px; }
+.co-code__msg.is-error { color: #b42318; }
+.co-code__tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 6px; background: #e6e6e6; font-size: 12px; font-weight: 600; }
+.co-code__tag button { border: 0; background: none; padding: 0 0 0 4px; cursor: pointer; font: inherit; color: #6b6b6b; }
 .co-totals div { display: flex; justify-content: space-between; margin: 0 0 8px; }
 .co-totals dt, .co-totals dd { margin: 0; }
 .co-totals__total { margin-top: 16px !important; font-size: 19px; font-weight: 700; }

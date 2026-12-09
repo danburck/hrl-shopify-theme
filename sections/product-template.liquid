@@ -64,7 +64,7 @@
 
   {%- comment -%}───────────── PRICE ─────────────{%- endcomment -%}
   <p class="product-page__price" itemprop="offers" itemscope itemtype="http://schema.org/Offer">
-    <span itemprop="price" content="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}">
+    <span itemprop="price" id="product-price" content="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}">
       {{ product.selected_or_first_available_variant.price | money }}
     </span>
     <meta itemprop="priceCurrency" content="{{ cart.currency.iso_code }}">
@@ -82,6 +82,20 @@
     {%- else -%}
       <button type="button" class="product-page__cta" disabled>Sold Out</button>
     {%- endif -%}
+    <script>
+      /* Price and "Sold Out" as set in Admin → Products */
+      fetch('/api/product?handle={{ product.handle }}').then(function (r) { return r.ok ? r.json() : null; }).then(function (p) {
+        if (!p) return;
+        var price = document.getElementById('product-price');
+        if (price && p.price) { price.textContent = '€' + (p.price / 100).toFixed(2).replace('.', ','); price.setAttribute('content', (p.price / 100).toFixed(2)); }
+        var buy = document.getElementById('product-buy');
+        if (buy && !p.available) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'product-page__cta'; b.disabled = true; b.textContent = 'Sold Out';
+          buy.replaceWith(b);
+        }
+      }).catch(function () {});
+    </script>
 
   </div>
 
