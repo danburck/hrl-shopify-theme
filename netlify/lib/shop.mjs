@@ -13,7 +13,8 @@ export const DEFAULTS = {
   products: {
     seeker: {
       title: 'SEEKER',
-      description: 'Limited pre-order cap. 100% organic cotton canvas (380 GSM), white embroidery on crown and back. Made in Portugal, designed in Berlin.',
+      description: '100% organic cotton, made in Portugal. White embroidery, “why rush?” on the back.',
+      image: '/caps/cap-photo.webp', // the cut-out photo on the caps page; replace it under Admin → Products
       price: 6500,
       status: 'active', // active | soldout | draft
       stockStart: Number(process.env.STOCK_START || 49), // on hand + sold; "left" = stockStart - sold
@@ -22,7 +23,8 @@ export const DEFAULTS = {
     },
     preacher: {
       title: 'PREACHER',
-      description: 'Cream cap. 100% organic cotton, red HRL embroidery on the front, red "why rush?" on the back. Made in Portugal, designed in Berlin.',
+      description: '100% organic cotton, made in Portugal. Red embroidery, “why rush?” on the back.',
+      image: '/caps/preacher.webp',
       price: 6500,
       status: 'soldout',
       stockStart: 0,
@@ -31,7 +33,8 @@ export const DEFAULTS = {
     },
     observer: {
       title: 'OBSERVER',
-      description: 'Cream cap. 100% organic cotton, black HYPER REAL LOVE embroidery on the front, black "why rush?" on the back. Made in Portugal, designed in Berlin.',
+      description: '100% organic cotton, made in Portugal. Black embroidery, “why rush?” on the back.',
+      image: '/caps/observer.webp',
       price: 6500,
       status: 'soldout',
       stockStart: 0,
@@ -43,6 +46,7 @@ export const DEFAULTS = {
     de: { amount: 455, min: 1, max: 3 },
     eu: { amount: 590, min: 4, max: 7 },
     freeFrom: 10000,
+    countries: EU_COUNTRIES, // where checkout ships to: Germany pays the "de" rate, the rest the "eu" rate
     pickup: { enabled: true, name: 'Pickup at the next HRL Journal Club or HQ Kreuzberg' },
     sender: { name: 'Hyper Real Love', street: 'Bouchéstraße 53', zip: '12059', city: 'Berlin', country: 'DE' },
   },
@@ -60,7 +64,7 @@ const merge = (base, over) => {
 };
 
 /* strong consistency: a save must show up on the very next read (stock, caps left) */
-const store = () => getStore({ name: 'hrl-admin', consistency: 'strong' });
+export const store = () => getStore({ name: 'hrl-admin', consistency: 'strong' });
 
 export async function getSettings(mode) {
   let saved = null;
