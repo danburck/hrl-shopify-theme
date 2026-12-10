@@ -143,6 +143,20 @@ pre.tpl{background:#f7f7f7;border:1px solid var(--line);border-radius:8px;paddin
 .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.ggrid .card+.card{margin-top:0}
 code.url{flex:1;background:#f7f7f7;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .setrow{display:flex;align-items:center;gap:12px;color:inherit}.setrow:hover{text-decoration:none;background:#fafafa}.setrow>span:nth-child(2){flex:1}.setrow .ico{font-size:20px}
+.media{display:flex;gap:16px;align-items:center;margin-top:10px}.mimg{width:120px;height:120px;flex:none;border:1px solid var(--line);border-radius:10px;background:#f7f7f7 center/86% no-repeat}
+.guide{display:flex;align-items:center;gap:14px;color:inherit}.guide:hover{text-decoration:none;background:#fafafa}.guide>span:nth-child(2){flex:1}.gico{width:44px;height:44px;border-radius:10px;background:var(--grey);display:grid;place-items:center;font-size:22px;flex:none}
+.setgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start;max-width:1100px}
+.setnav{display:flex;flex-direction:column;padding:8px;position:sticky;top:12px}
+.setnav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--strong);font-weight:500}
+.setnav a:hover{background:#f1f1f1;text-decoration:none}.setnav a[aria-current=page]{background:#ebebeb;font-weight:650}
+.setnav svg{width:18px;height:18px;flex:none;color:#4a4a4a}
+.setmain>section+section{margin-top:14px}
+.srow{display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.srow>span:first-child{color:var(--soft)}.srow>b{font-weight:600}.srow>span:last-child{color:var(--soft);font-size:12.5px;text-align:right}
+.sfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;color:var(--soft);font-size:12.5px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.how{margin:8px 0 0;padding-left:20px;line-height:1.6}.how li+li{margin-top:4px}
+@media(max-width:900px){.setgrid{grid-template-columns:1fr}.setnav{position:static;flex-direction:row;overflow-x:auto}.setnav a{white-space:nowrap}.srow{grid-template-columns:1fr}.srow>span:last-child{text-align:left}.cgrid{grid-template-columns:1fr 1fr}}
 .zone{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
 aside>.card+.card{margin-top:14px}
 .lbl+.lbl{margin-top:14px}
@@ -193,7 +207,10 @@ const dShort = (v) => { const d = new Date(ts(v)), now = new Date(); const t = d
   return d.toDateString() === now.toDateString() ? `Today at ${t}` : `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) })} at ${t}`; };
 const dLong = (v) => new Date(ts(v)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const tOnly = (v) => new Date(ts(v)).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-const COUNTRY = { DE: 'Germany', AT: 'Austria', NL: 'Netherlands', FR: 'France', IT: 'Italy', ES: 'Spain', BE: 'Belgium', DK: 'Denmark', PL: 'Poland', SE: 'Sweden', PT: 'Portugal', IE: 'Ireland', CZ: 'Czechia', FI: 'Finland', LU: 'Luxembourg', GR: 'Greece', HU: 'Hungary' };
+const COUNTRY = { DE: 'Germany', AT: 'Austria', BE: 'Belgium', BG: 'Bulgaria', HR: 'Croatia', CY: 'Cyprus', CZ: 'Czechia', DK: 'Denmark', EE: 'Estonia', FI: 'Finland', FR: 'France',
+  GR: 'Greece', HU: 'Hungary', IE: 'Ireland', IT: 'Italy', LV: 'Latvia', LT: 'Lithuania', LU: 'Luxembourg', MT: 'Malta', NL: 'Netherlands', PL: 'Poland', PT: 'Portugal',
+  RO: 'Romania', SK: 'Slovakia', SI: 'Slovenia', ES: 'Spain', SE: 'Sweden' };
+const EU = Object.keys(COUNTRY);
 const addr = (n, a) => a ? [n, a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.state, COUNTRY[a.country] || a.country].filter(Boolean).join('\n') : '';
 const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
 const S = { orders: [], stats: {}, mode: 'test', payout: null, tab: 'all', q: '', shop: null, shopError: '' };
@@ -216,7 +233,7 @@ async function load(quiet) {
     const [r] = await Promise.all([fetch('/admin/api/orders', { cache: 'no-store' }), loadShop()]);
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Could not load orders');
-    Object.assign(S, { orders: d.orders, stats: d.stats, mode: d.mode, payout: d.payout });
+    Object.assign(S, { orders: d.orders.concat(S.shop?.legacy || []), stats: d.stats, mode: d.mode, payout: d.payout });
     $('mode').textContent = d.mode === 'live' ? 'Live' : 'Test mode'; $('mode').classList.toggle('live', d.mode === 'live');
     route(true); if (quiet) toast('Refreshed');
   } catch (e) { $('main').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
@@ -230,16 +247,16 @@ async function post(body) {
 
 function route(keepScroll) {
   const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const o = a && a.startsWith('cs_') && S.orders.find((x) => x.id === a);
+  const o = a && (a.startsWith('cs_') || a.startsWith('shopify-')) && S.orders.find((x) => x.id === a);
   const pages = {
     orders: ['orders', 'Orders', listPage], labels: ['orders', 'Shipping labels', labelsPage],
     products: ['products', 'Products', () => b ? productPage(b) : productsPage()],
     customers: ['customers', 'Customers', () => b ? customerPage(b) : customersPage()],
     discounts: ['discounts', 'Discounts', discountsPage], growth: ['growth', 'Growth', growthPage],
-    settings: ['settings', 'Settings', () => b === 'shipping' ? shippingSettingsPage() : settingsPage()],
+    settings: ['settings', 'Settings', () => b === 'shipping' ? shippingSettingsPage() : settingsPage(b)],
   };
   let sec = 'home', title = 'Home';
-  if (o) { sec = 'orders'; title = label(o); orderPage(o); }
+  if (o) { sec = 'orders'; title = label(o); o.legacy ? legacyOrderPage(o) : orderPage(o); }
   else if (pages[a]) { [sec, title] = pages[a]; pages[a][2](); }
   else homePage();
   const cur = a === 'labels' ? 'labels' : sec;
@@ -336,8 +353,15 @@ function homePage() {
       ${mails.map((m) => `<tr style="cursor:default"><td><b>${m[0]}</b></td><td>${m[1]}</td><td>${m[2].startsWith('You') ? `<span class="tag me">${m[2]}</span>` : m[2]}</td><td>${m[3]}</td></tr>`).join('')}
     </tbody></table></div>
   </section>
+
+  <div class="head" style="margin-top:22px"><h1 style="font-size:17px">Guides</h1></div>
+  <a class="card pad guide" href="${GUIDE}" target="_blank" rel="noopener">
+    <span class="gico" aria-hidden="true">📘</span>
+    <span><b>Production guide: running the shop without Shopify</b><br><span style="color:var(--soft)">Every Shopify workflow as a user story, with screenshots, and where it lives now: here in Admin, in Stripe, or not needed.</span></span>
+    <span class="btn">Open guide</span></a>
   </div>`;
 }
+const GUIDE = 'https://claude.ai/artifact/RR32uNFgZjkqUQueEpcK91';
 
 /* ---------- list ---------- */
 function listPage() {
@@ -429,7 +453,7 @@ function orderPage(o) {
           <div>${done ? `<div class="fact">${o.fulfilment === 'picked_up' ? 'Picked up' : 'Shipped'} on ${dLong(o.fulfilledAt)}</div>` : ''}
             <div class="fact">${pickup ? 'Local pick up' : esc(o.shippingName || 'Shipping')}</div>
             ${o.tracking ? `<div class="fact">DHL <a href="${track(o.tracking)}" target="_blank" rel="noopener">${esc(o.tracking)}</a></div>` : ''}</div>
-          ${o.items.map((i) => `<div class="item"><span class="thumb" aria-hidden="true"></span><span class="n">${esc(i.name)}</span><span>${eur(i.amount / i.quantity)} × <span class="qty">${i.quantity}</span></span><b style="min-width:70px;text-align:right">${eur(i.amount)}</b></div>`).join('')}
+          ${o.items.map((i) => `<div class="item">${thumb(handleOf(i.name))}<span class="n">${esc(i.name)}</span><span>${eur(i.amount / i.quantity)} × <span class="qty">${i.quantity}</span></span><b style="min-width:70px;text-align:right">${eur(i.amount)}</b></div>`).join('')}
         </div>
         ${o.payment === 'refunded' ? '' : done
           ? `<div class="actions" style="border:0;padding:12px 0 0"><a class="btn" href="${esc(mailto(o))}" target="_blank" rel="noopener">Email ${pickup ? 'customer' : 'tracking to customer'}</a></div>`
@@ -482,6 +506,40 @@ function orderPage(o) {
   const rf = $('refund'); if (rf) rf.onclick = () => refundModal(o, left, act);
 }
 
+/* An order from the old Shopify store (imported under Customers). Read-only: the money went through Shopify Payments or PayPal. */
+function legacyOrderPage(o) {
+  const sub = o.items.reduce((n, i) => n + i.amount, 0);
+  $('main').innerHTML = `<div class="wrap">
+  <div class="head"><button class="back" id="back" aria-label="Back to orders">‹</button><a class="crumb" href="#orders">Orders</a><span class="sp"></span>${mailA(o.email, 'Email customer', 'btn')}</div>
+  <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">${esc(label(o))}</h1>${payB(o)}${fulB(o)}<span class="b">Shopify</span></div>
+  <p class="sub">${dLong(o.created)} at ${tOnly(o.created)} from the old Shopify store</p>
+  <div class="grid"><div>
+    <section class="card pad">
+      <div class="ch"><span class="ico">${o.fulfilment === 'open' ? '○' : '✓'}</span>${o.fulfilment === 'open' ? 'Unfulfilled' : 'Fulfilled'}</div>
+      <div class="inner"><div>${o.fulfilledAt ? `<div class="fact">Shipped on ${dLong(o.fulfilledAt)}</div>` : ''}<div class="fact">${esc(o.shippingName || (o.delivery === 'pickup' ? 'Local pick up' : 'Shipping'))}</div></div>
+        ${o.items.map((i) => `<div class="item">${thumb(handleOf(i.name))}<span class="n">${esc(i.name)}</span><span>${eur(i.amount / i.quantity)} × <span class="qty">${i.quantity}</span></span><b style="min-width:70px;text-align:right">${eur(i.amount)}</b></div>`).join('')}</div>
+    </section>
+    <section class="card pad">
+      <div class="ch"><span class="ico">€</span>${o.payment === 'paid' ? 'Paid' : o.payment === 'refunded' ? 'Refunded' : 'Partially refunded'}</div>
+      <div class="inner"><div class="sum">
+        <span>Subtotal</span><span>${o.quantity} item${o.quantity === 1 ? '' : 's'}</span><span class="r">${eur(sub)}</span>
+        ${o.discount ? `<span>Discount</span><span>${esc(o.code)}</span><span class="r neg">−${eur(o.discount)}</span>` : ''}
+        <span>Shipping</span><span>${esc(o.shippingName)}</span><span class="r">${eur(o.shippingAmount)}</span>
+        <span class="t">Total</span><span></span><span class="r t">${eur(o.total)}</span>
+      </div><div class="sum"><span>Paid</span><span style="color:var(--soft)">${esc(o.paymentMethod || 'Shopify')}</span><span class="r">${eur(o.total)}</span>
+        ${o.refunded ? `<span class="neg">Refunded</span><span></span><span class="r neg">−${eur(o.refunded)}</span>` : ''}</div></div>
+    </section>
+    <p class="hint" style="text-align:left">Imported from the Shopify export. Refunds and changes for this order go through ${/paypal/i.test(o.paymentMethod) ? 'PayPal' : 'the payment provider it was paid with'}, not Stripe. There's no Stripe invoice for it.</p>
+  </div>
+  <aside class="card side">
+    <div class="pad"><h3>Customer</h3><div style="font-weight:600">${esc(o.name || '–')}</div><div style="margin-top:6px">${mailA(o.email, esc(o.email))}</div>${o.phone ? `<div>${esc(o.phone)}</div>` : ''}</div>
+    <div class="pad"><h3>Notes</h3><p class="addr" style="color:${o.note ? 'inherit' : 'var(--soft)'}">${esc(o.note || 'No notes')}</p></div>
+    <div class="pad"><h3>Shipping address</h3><p class="addr">${o.address ? esc(addr(o.name, o.address)) : '<span style="color:var(--soft)">No shipping address</span>'}</p></div>
+    <div class="pad"><h3>Billing address</h3><p class="addr">${o.billing ? esc(addr(o.name, o.billing)) : '<span style="color:var(--soft)">Same as shipping address</span>'}</p></div>
+  </aside></div></div>`;
+  $('back').onclick = () => { location.hash = 'orders'; };
+}
+
 function refundModal(o, left, act) {
   const m = $('modal');
   m.innerHTML = `<form><h2>Refund ${esc(label(o))}</h2><div class="pad">
@@ -521,6 +579,11 @@ const shopPost = async (body) => {
   return d;
 };
 const capsLeftOf = (h = 'seeker') => { const p = S.shop?.settings?.products?.[h]; return p ? p.stockStart - (S.shop.sold?.[h] || 0) : null; };
+const PHOTO = { seeker: '/caps/cap-photo.webp', preacher: '/caps/preacher.webp', observer: '/caps/observer.webp' };
+const imgOf = (h) => S.shop?.settings?.products?.[h]?.image || PHOTO[h] || PHOTO.seeker;
+const handleOf = (name) => { const ps = S.shop?.settings?.products || PHOTO, n = String(name || '').toLowerCase();
+  return Object.keys(ps).find((h) => n.includes(h) || (ps[h].title && n.includes(String(ps[h].title).toLowerCase()))) || 'seeker'; };
+const thumb = (h) => `<span class="thumb" aria-hidden="true" style="background-image:url('${esc(imgOf(h))}')"></span>`;
 const statusB = (st) => st === 'active' ? '<span class="b ok">Active</span>' : st === 'soldout' ? '<span class="b ref">Sold out</span>' : '<span class="b">Draft</span>';
 
 /* ---------- shipping labels ---------- */
@@ -596,10 +659,10 @@ function productsPage() {
   <div class="head"><h1>Products</h1></div>
   <div class="card"><div class="scroll"><table><thead><tr><th>Product</th><th>Status</th><th>Inventory</th><th class="num">Price</th><th class="num">Sold</th></tr></thead><tbody>
   ${ps.map(([h, p]) => { const left = capsLeftOf(h);
-    return `<tr data-href="products/${esc(h)}" tabindex="0"><td><span class="item"><span class="thumb" aria-hidden="true"></span><b style="color:var(--strong)">${esc(p.title)}</b></span></td>
+    return `<tr data-href="products/${esc(h)}" tabindex="0"><td><span class="item">${thumb(h)}<b style="color:var(--strong)">${esc(p.title)}</b></span></td>
       <td>${statusB(p.status)}</td><td style="${left < 1 ? 'color:var(--ref);font-weight:600' : ''}">${left} in stock</td><td class="num">${eur(p.price)}</td><td class="num">${S.shop.sold[h] || 0}</td></tr>`; }).join('')}
   </tbody></table></div></div>
-  <p class="hint" style="text-align:left">Photos and the text on the product page are part of the site. Ask Claude to change those.</p>`;
+  <p class="hint" style="text-align:left">Each cap's photo and description show on the <a href="/caps" target="_blank" rel="noopener">caps page</a>. The description also goes into checkout and onto the invoice.</p>`;
   wireRows();
 }
 
@@ -611,14 +674,23 @@ function productPage(h) {
   const revenue = kept().reduce((n, o) => n + net(o) - o.shippingAmount, 0);
   $('main').innerHTML = `<div class="wrap"><form id="pf">
   <div class="head"><button type="button" class="back" id="back" aria-label="Back to products">‹</button><a class="crumb" href="#products">Products</a><span class="sp"></span>
-    <a class="btn" href="/${esc(h)}" target="_blank" rel="noopener">View</a><button class="btn pri" type="submit">Save</button></div>
+    <a class="btn" href="/caps/${esc(h)}" target="_blank" rel="noopener">View</a><button class="btn pri" type="submit">Save</button></div>
   <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">${esc(p.title)}</h1>${statusB(p.status)}</div>
   <div class="grid">
     <div>
       <section class="card pad">
         <label class="lab" for="p-title">Title</label><input class="field" id="p-title" value="${esc(p.title)}" maxlength="60">
-        <label class="lab" for="p-desc">Description on the invoice and in checkout</label><textarea class="field" id="p-desc" maxlength="400">${esc(p.description)}</textarea>
-        <p class="hint" style="text-align:left">The product page itself (photos, text) is edited with Claude.</p>
+        <label class="lab" for="p-desc">Description</label><textarea class="field" id="p-desc" maxlength="400">${esc(p.description)}</textarea>
+        <p class="hint" style="text-align:left">Shown under the cap on the <a href="/caps/${esc(h)}" target="_blank" rel="noopener">caps page</a>, in checkout and on the invoice. Keep it to one or two sentences.</p>
+      </section>
+      <section class="card pad">
+        <div class="ch">Media</div>
+        <div class="media">
+          <span class="mimg" id="p-prev" style="background-image:url('${esc(imgOf(h))}')" role="img" aria-label="${esc(p.title)} photo"></span>
+          <div><p style="margin:0 0 10px;color:var(--soft)">The caps page builds the turning 3D cap from this photo's outline, so use a cut-out: WebP or PNG with a transparent background, about 1200 px wide, under 4 MB.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" for="p-img" tabindex="0">Replace image</label><input type="file" id="p-img" accept="image/webp,image/png" hidden>
+            ${p.image && p.image !== PHOTO[h] && PHOTO[h] ? '<button type="button" class="btn" id="p-reset">Use the original photo</button>' : ''}</div></div>
+        </div>
       </section>
       <section class="card pad">
         <div class="ch">Price</div>
@@ -650,13 +722,31 @@ function productPage(h) {
   </div></form></div>`;
   $('p-status').value = p.status;
   $('back').onclick = () => { location.hash = 'products'; };
+  $('p-img').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!/^image\/(webp|png)$/.test(f.type)) return toast('Use a WebP or PNG with a transparent background');
+    if (f.size > 4 * 1024 * 1024) return toast('The image must be under 4 MB');
+    toast('Uploading…');
+    try {
+      const r = await fetch('/admin/api/image?handle=' + encodeURIComponent(h), { method: 'POST', headers: { 'Content-Type': f.type }, body: f });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Upload failed');
+      S.shop.settings = d.settings; productPage(h); toast('Image replaced. The caps page shows it now.');
+    } catch (err) { toast(err.message); }
+  };
+  if ($('p-reset')) $('p-reset').onclick = async () => {
+    try {
+      const d = await shopPost({ action: 'product', handle: h, product: { ...p, available: Math.max(0, left), image: PHOTO[h] } });
+      S.shop.settings = d.settings; productPage(h); toast('Original photo back');
+    } catch (err) { toast(err.message); }
+  };
   $('pf').onsubmit = async (e) => {
     e.preventDefault();
     const price = cents($('p-price').value);
     if (!(price >= 50)) return toast('Enter a price, e.g. 65,00');
     const btns = document.querySelectorAll('#pf button'); btns.forEach((b) => b.disabled = true);
     try {
-      const d = await shopPost({ action: 'product', handle: h, product: { title: $('p-title').value, description: $('p-desc').value, price, status: $('p-status').value,
+      const d = await shopPost({ action: 'product', handle: h, product: { title: $('p-title').value, description: $('p-desc').value, price, status: $('p-status').value, image: p.image,
         available: parseInt($('p-avail').value, 10), maxPerOrder: parseInt($('p-max').value, 10), weight: parseFloat($('p-w').value.replace(',', '.')) } });
       S.shop.settings = d.settings; await load(); toast('Product saved');
     } catch (err) { toast(err.message); btns.forEach((b) => b.disabled = false); }
@@ -679,7 +769,7 @@ function customersPage() {
   const q = (S.cq || '').toLowerCase();
   const all = customers(), list = all.filter((c) => !q || [c.name, c.email, c.city].join(' ').toLowerCase().includes(q));
   $('main').innerHTML = `
-  <div class="head"><h1>Customers</h1><span class="sp"></span><button class="btn" id="ccsv">Export</button></div>
+  <div class="head"><h1>Customers</h1><span class="sp"></span><button class="btn" id="cimp">Import Shopify orders</button><button class="btn" id="ccsv">Export</button></div>
   <div class="card">
     <div class="bar"><input class="search" id="cq" type="search" placeholder="Search customers" value="${esc(S.cq || '')}" aria-label="Search customers"></div>
     ${list.length ? `<div class="scroll"><table><thead><tr><th>Customer name</th><th>Email</th><th>Location</th><th class="num">Orders</th><th class="num">Amount spent</th><th>Last order</th></tr></thead><tbody>
@@ -687,9 +777,10 @@ function customersPage() {
       <td>${esc([c.city, COUNTRY[c.country] || c.country].filter(Boolean).join(', '))}</td><td class="num">${c.orders.length}</td><td class="num">${eur(c.spent)}</td><td>${dShort(c.last)}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="empty">No customers yet.</p>'}
   </div>
-  <p class="hint" style="text-align:left">${all.length} customer${all.length === 1 ? '' : 's'}, from the orders in Stripe. Newsletter subscribers live in <a href="https://app.kit.com/subscribers" target="_blank" rel="noopener">Kit</a>. The one Shopify customer (order #1001) is in the Shopify export.</p>`;
+  <p class="hint" style="text-align:left">${all.length} customer${all.length === 1 ? '' : 's'}, from the orders in Stripe${S.shop?.legacy?.length ? ` and ${S.shop.legacy.length} imported Shopify order${S.shop.legacy.length === 1 ? '' : 's'}` : ''}. Newsletter subscribers live in <a href="https://app.kit.com/subscribers" target="_blank" rel="noopener">Kit</a>.</p>`;
   wireRows();
   $('cq').oninput = (e) => { S.cq = e.target.value; const p = e.target.selectionStart; customersPage(); $('cq').focus(); $('cq').setSelectionRange(p, p); };
+  $('cimp').onclick = importModal;
   $('ccsv').onclick = () => {
     const rows = [['Name', 'Email', 'City', 'Country', 'Orders', 'Amount spent EUR', 'First order', 'Last order']].concat(all.map((c) =>
       [c.name, c.email, c.city, c.country, c.orders.length, money(c.spent), new Date(c.first * 1000).toISOString().slice(0, 10), new Date(c.last * 1000).toISOString().slice(0, 10)]));
@@ -717,10 +808,90 @@ function customerPage(key) {
   <aside class="card side">
     <div class="pad"><h3>Contact information</h3><div>${mailA(c.email, esc(c.email))}</div></div>
     <div class="pad"><h3>Default address</h3><p class="addr">${c.address ? esc(addr(c.name, c.address)) : '<span style="color:var(--soft)">No address</span>'}</p></div>
-    <div class="pad"><h3>Where they came from</h3><p style="margin:0">${esc(srcName(c.orders[0]))}${c.orders[0].code ? ` · code ${esc(c.orders[0].code)}` : ''}</p></div>
+    <div class="pad"><h3>Where they came from</h3><p style="margin:0">${esc(c.orders[0].legacy ? 'Old Shopify store' : srcName(c.orders[0]))}${c.orders[0].code ? ` · code ${esc(c.orders[0].code)}` : ''}</p></div>
+    <div class="pad"><h3>Newsletter (Kit)</h3><div id="kit" style="color:var(--soft)">${S.shop?.kit ? 'Checking Kit…' : 'Add a Kit API key to Netlify as <code>KIT_API_KEY</code> to see this here. Until then, <a href="https://app.kit.com/subscribers?search=' + encodeURIComponent(c.email) + '" target="_blank" rel="noopener">look them up in Kit</a>.'}</div></div>
   </aside></div></div>`;
   $('back').onclick = () => { location.hash = 'customers'; };
+  if (S.shop?.kit && c.email) kitStatus(c.email);
   wireRows();
+}
+
+async function kitStatus(email) {
+  const el = () => $('kit');
+  try {
+    const r = await fetch('/admin/api/kit?email=' + encodeURIComponent(email), { cache: 'no-store' });
+    const d = await r.json();
+    if (!el()) return;
+    if (!r.ok || d.error) throw new Error(d.error || 'Kit did not answer');
+    const link = d.id ? `https://app.kit.com/subscribers/${encodeURIComponent(d.id)}` : `https://app.kit.com/subscribers?search=${encodeURIComponent(email)}`;
+    const STATE = { active: ['ok', 'Subscribed'], inactive: ['', 'Unsubscribed'], cancelled: ['', 'Unsubscribed'], bounced: ['ref', 'Email bounced'], complained: ['ref', 'Marked as spam'] };
+    const [cls, txt] = d.found ? (STATE[d.state] || ['', d.state]) : ['', 'Not subscribed'];
+    el().innerHTML = `<span class="b ${cls}">${esc(txt)}</span>${d.found && d.created ? `<div style="margin-top:6px">Since ${dLong(d.created)}</div>` : ''}
+      ${d.tags?.length ? `<div style="margin-top:6px">Tags: ${d.tags.map(esc).join(', ')}</div>` : ''}<div style="margin-top:6px"><a href="${esc(link)}" target="_blank" rel="noopener">Open in Kit</a></div>`;
+  } catch (e) { if (el()) el().textContent = 'Could not reach Kit: ' + e.message; }
+}
+
+/* ---------- Shopify import (orders_export.csv from the old store) ---------- */
+function parseCsv(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const head = (rows.shift() || []).map((h) => h.replace(/^\uFEFF/, '').trim());
+  return rows.filter((r) => r.some(Boolean)).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+const shopTime = (v) => { const m = String(v || '').match(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d(?::\d\d)?)\s*([+-]\d\d):?(\d\d)?$/);
+  const t = Date.parse(m ? `${m[1]}T${m[2]}${m[3]}:${m[4] || '00'}` : v); return Number.isFinite(t) ? Math.round(t / 1000) : 0; };
+function shopifyOrders(rows) {
+  const byName = new Map();
+  rows.forEach((r) => {
+    if (!r.Name) return;
+    const o = byName.get(r.Name);
+    const item = r['Lineitem name'] ? { name: r['Lineitem name'], quantity: parseInt(r['Lineitem quantity'], 10) || 1, amount: cents(r['Lineitem price']) * (parseInt(r['Lineitem quantity'], 10) || 1) } : null;
+    if (o) { if (item) o.items.push(item); return; }
+    const a = (p) => r[p + ' Address1'] || r[p + ' Street'] ? { line1: r[p + ' Address1'] || r[p + ' Street'], line2: r[p + ' Address2'], postal_code: String(r[p + ' Zip']).replace(/^'/, ''), city: r[p + ' City'], state: r[p + ' Province'], country: r[p + ' Country'] } : null;
+    const fin = String(r['Financial Status']).toLowerCase(), method = r['Shipping Method'] || '';
+    byName.set(r.Name, {
+      number: r.Name, created: shopTime(r['Created at']), paidAt: shopTime(r['Paid at']), email: r.Email, name: r['Shipping Name'] || r['Billing Name'], phone: r['Shipping Phone'] || r['Billing Phone'] || r.Phone,
+      address: a('Shipping'), billing: a('Billing'), note: r.Notes, delivery: /pick ?up/i.test(method) ? 'pickup' : 'ship', shippingName: method, shippingAmount: cents(r.Shipping) || 0,
+      total: cents(r.Total) || 0, refunded: fin === 'refunded' ? cents(r.Total) : (cents(r['Refunded Amount']) || 0), paymentMethod: r['Payment Method'],
+      fulfilment: /fulfilled|shipped/i.test(r['Fulfillment Status']) && !/unfulfilled/i.test(r['Fulfillment Status']) ? 'shipped' : 'open', fulfilledAt: r['Fulfilled at'] ? new Date(shopTime(r['Fulfilled at']) * 1000).toISOString() : '',
+      discount: cents(r['Discount Amount']) || 0, code: r['Discount Code'], items: item ? [item] : [],
+    });
+  });
+  return [...byName.values()].filter((o) => o.created);
+}
+function importModal() {
+  const m = $('modal'); let found = [];
+  const have = S.shop?.legacy?.length || 0;
+  m.innerHTML = `<form><h2>Import Shopify orders</h2><div class="pad">
+    <p style="margin:0 0 10px">Pick <b>orders_export.csv</b> from the Shopify export in Dropbox (Shopify → Orders → Export, all orders, plain CSV). The orders show under Orders and Customers next to the Stripe ones, marked "Shopify". They're kept with the admin settings, never in the site code.</p>
+    <input type="file" id="i-file" accept=".csv,text/csv" class="field">
+    <div id="i-prev" style="margin-top:12px;color:var(--soft)">${have ? `${have} Shopify order${have === 1 ? ' is' : 's are'} imported now. A new import replaces them.` : 'Nothing imported yet.'}</div>
+  </div><div class="actions">${have ? '<button class="btn" type="button" id="i-clear">Remove imported orders</button><span style="flex:1"></span>' : ''}<button class="btn" type="button" id="cancel">Cancel</button><button class="btn pri" type="submit" id="i-go" disabled>Import</button></div></form>`;
+  m.classList.add('on');
+  const close = () => m.classList.remove('on');
+  $('cancel').onclick = close; m.onclick = (e) => { if (e.target === m) close(); };
+  $('i-file').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { found = shopifyOrders(parseCsv(await f.text())); } catch { found = []; }
+    $('i-prev').innerHTML = found.length ? `Found ${found.length} order${found.length === 1 ? '' : 's'}:<ul style="margin:6px 0 0;padding-left:18px">${found.slice(0, 8).map((o) => `<li>${esc(o.number)} · ${esc(o.name || o.email)} · ${eur(o.total)} · ${dLong(o.created)}</li>`).join('')}</ul>`
+      : 'No orders found. Is this the orders export (it has the columns Name, Email, Total, Created at)?';
+    $('i-go').disabled = !found.length;
+  };
+  const save = async (orders, msg) => {
+    m.querySelectorAll('button').forEach((b) => b.disabled = true);
+    try { await shopPost({ action: 'legacy-import', orders }); close(); await load(); toast(msg); }
+    catch (err) { toast(err.message); m.querySelectorAll('button').forEach((b) => b.disabled = false); }
+  };
+  if ($('i-clear')) $('i-clear').onclick = () => save([], 'Imported orders removed');
+  m.querySelector('form').onsubmit = (e) => { e.preventDefault(); save(found, `${found.length} Shopify order${found.length === 1 ? '' : 's'} imported`); };
 }
 
 /* ---------- discounts ---------- */
@@ -837,22 +1008,109 @@ function growthPage() {
   $('u-copy').onclick = async () => { try { await navigator.clipboard.writeText($('u-out').textContent); toast('Link copied'); } catch { toast('Select the link to copy it'); } };
 }
 
-/* ---------- settings ---------- */
-function settingsPage() {
-  const sh = S.shop?.settings?.shipping;
-  $('main').innerHTML = `<div class="wrap">
-  <div class="head"><h1>Settings</h1></div>
-  <a class="card pad setrow" href="#settings/shipping"><span class="ico">🚚</span><span><b>Shipping and delivery</b><br><span style="color:var(--soft)">${sh ? `Germany ${eur(sh.de.amount)} · EU ${eur(sh.eu.amount)} · free over ${eur(sh.freeFrom)} · pickup ${sh.pickup.enabled ? 'on' : 'off'}` : 'Rates, free shipping, pickup, sender address'}</span></span><span aria-hidden="true">›</span></a>
-  <section class="card pad" style="margin-top:14px">
-    <div class="ch">Store details</div>
-    <div class="kv" style="margin-top:10px"><span>Store name</span><b>Hyper Real Love</b></div>
-    <div class="kv"><span>Contact email</span><b>info@hyperreallove.com</b></div>
-    <div class="kv"><span>Business address</span><b>Bouchéstraße 53, 12059 Berlin</b></div>
-    <div class="kv"><span>Currency</span><b>Euro (EUR €)</b></div>
-    <div class="kv"><span>Invoices</span><b>Stripe, numbered HRL-…, no VAT (§ 19 UStG)</b></div>
-    <div class="kv"><span>Payments</span><b>Stripe · ${S.mode === 'live' ? 'live' : 'test mode'}</b></div>
-    <p class="hint" style="text-align:left;margin-top:10px">Store details, policies and email wording are part of the site and Stripe. Ask Claude to change them. Customer emails: <a href="${sdash()}settings/emails" target="_blank" rel="noopener">Stripe → Customer emails</a>, contact details: <a href="${sdash()}settings/public" target="_blank" rel="noopener">Stripe → Public details</a>.</p>
-  </section></div>`;
+/* ---------- settings (laid out like Shopify's: a list of sections on the left, the section on the right) ---------- */
+const NETLIFY = 'https://app.netlify.com/projects/hyperreallove-preview';
+const GODADDY = 'https://dcc.godaddy.com/control/dnsmanagement?domainName=hyperreallove.com';
+const SETS = [
+  ['store', 'Store details', 'M3.5 8.5 5 4h10l1.5 4.5M3.5 8.5v7.5h13V8.5M3.5 8.5h13M8 16v-4h4v4'],
+  ['payments', 'Payments', 'M2.5 5.5h15v9h-15zM2.5 8.5h15M5.5 12h3'],
+  ['checkout', 'Checkout', 'M5 3.5h10v13l-2-1.3-1.5 1.3-1.5-1.3-1.5 1.3L7 15.2l-2 1.3zM7.5 7.5h5M7.5 10.5h5'],
+  ['shipping', 'Shipping and delivery', 'M2.5 5.5h9v8h-9zM11.5 8.5h3.5l2.5 2.5v2.5h-6M5.5 15.5a1.5 1.5 0 1 0 0-.1M14 15.5a1.5 1.5 0 1 0 0-.1'],
+  ['emails', 'Customer emails', 'M3 5h14v10H3zM3 5l7 6 7-6'],
+  ['staff', 'Staff notifications', 'M10 3.5a4.5 4.5 0 0 0-4.5 4.5v3l-1.5 2.5h12L14.5 11V8A4.5 4.5 0 0 0 10 3.5zM8.5 16a1.5 1.5 0 0 0 3 0'],
+  ['domains', 'Domains', 'M10 2.8a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 0 0 0-14.4zM2.8 10h14.4M10 2.8c2 2 2.8 4.4 2.8 7.2S12 15.2 10 17.2C8 15.2 7.2 12.8 7.2 10S8 4.8 10 2.8'],
+  ['policies', 'Policies', 'M5.5 2.5h6l3 3v12h-9zM11.5 2.5v3h3M8 9.5h4.5M8 12.5h4.5'],
+];
+function setShell(cur, inner) {
+  return `<div class="wrap wide"><div class="head"><h1>Settings</h1></div><div class="setgrid">
+  <nav class="card setnav" aria-label="Settings">${SETS.map(([k, t, d]) => `<a href="#settings/${k}" ${k === cur ? 'aria-current="page"' : ''}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${t}</a>`).join('')}</nav>
+  <div class="setmain">${inner}</div></div></div>`;
+}
+const ext = (href, txt) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${txt} ↗</a>`;
+/* one row: label, current value, and where it's changed */
+const srow = (k, v, where = '') => `<div class="srow"><span>${k}</span><b>${v}</b><span>${where}</span></div>`;
+const swhere = (href, txt) => `<a href="${esc(href)}" target="_blank" rel="noopener">${txt}</a>`;
+const scard = (title, body, foot = '') => `<section class="card pad"><div class="ch" style="margin-bottom:6px">${title}</div>${body}${foot ? `<div class="sfoot">${foot}</div>` : ''}</section>`;
+
+function settingsPage(sec = 'store') {
+  if (sec === 'shipping') return shippingSettingsPage();
+  const sd = sdash(), live = S.mode === 'live', sh = S.shop?.settings?.shipping;
+  const P = {
+    store: () => scard('Store details', [
+        srow('Store name', 'Hyper Real Love', swhere(sd + 'settings/public', 'Stripe → Public details')),
+        srow('Contact email', 'info@hyperreallove.com', swhere(sd + 'settings/public', 'Stripe → Public details')),
+        srow('Business address', 'Bouchéstraße 53, 12059 Berlin', swhere(sd + 'settings/account', 'Stripe → Business details') + ' and the <a href="/legal-notice" target="_blank" rel="noopener">legal notice</a> (site)'),
+        srow('Phone on receipts', 'None', swhere(sd + 'settings/public', 'Stripe → Public details')),
+        srow('Logo and colours on receipts', 'HRL logo, black and yellow', swhere(sd + 'settings/branding', 'Stripe → Branding')),
+        srow('Currency', 'Euro (EUR €)', 'Fixed in the site code'),
+      ].join(''), 'Store name, email and address are printed on every receipt and invoice. Change them in Stripe, the next email uses them.')
+      + scard('Invoices and tax', [
+        srow('Invoice numbers', 'HRL-3817, HRL-3818, …', swhere(sd + 'settings/billing/invoice', 'Stripe → Invoice settings')),
+        srow('VAT', 'None, small business (§ 19 UStG)', 'Note on every invoice, set in the site code'),
+        srow('Invoice PDF', 'Attached to the receipt email', swhere(sd + 'settings/emails', 'Stripe → Customer emails')),
+      ].join('')),
+    payments: () => scard('Payment methods', [
+        srow('Cards', 'Visa, Mastercard, American Express', swhere(sd + 'settings/payment_methods', 'Stripe → Payment methods')),
+        srow('Wallets', 'Apple Pay, Google Pay (shown on devices that have them)', swhere(sd + 'settings/payment_methods', 'Stripe → Payment methods')),
+        srow('Klarna', 'On', swhere(sd + 'settings/payment_methods', 'Stripe → Payment methods')),
+        srow('PayPal', 'Off. Switch it on in Stripe, then ask Claude to add it to checkout', swhere(sd + 'settings/payment_methods', 'Stripe → Payment methods')),
+      ].join(''), 'Checkout offers cards and Klarna. Stripe hides any method that isn\'t switched on in its settings, so turning one off in Stripe is enough.')
+      + scard('Money', [
+        srow('Mode', live ? 'Live, real payments' : 'Test mode, no real money', ''),
+        srow('Balance', S.payout ? `${eur(S.payout.available)} available · ${eur(S.payout.pending)} on the way` : '–', swhere(sd + 'balance/overview', 'Stripe → Balance')),
+        srow('Payouts', 'To your bank account, automatic', swhere(sd + 'settings/payouts', 'Stripe → Payouts')),
+        srow('Fraud checks', 'Stripe Radar, automatic', swhere(sd + 'radar', 'Stripe → Radar')),
+        srow('Disputes', 'Stripe emails you', swhere(sd + 'disputes', 'Stripe → Disputes')),
+      ].join('')),
+    checkout: () => scard('What checkout asks for', [
+        srow('Contact', 'Email (required)', 'Site code'),
+        srow('Delivery', `Ship${sh?.pickup?.enabled ? ' or pickup' : ''}`, '<a href="#settings/shipping">Shipping and delivery</a>'),
+        srow('Shipping address', `${sh?.countries?.length ?? 27} EU countries`, '<a href="#settings/shipping">Shipping and delivery</a>'),
+        srow('Billing address', 'Only for pickup orders', 'Site code'),
+        srow('Phone', 'Not asked', 'Site code'),
+        srow('Quantity', 'Up to the max per order of each cap', '<a href="#products">Products</a>'),
+        srow('Discount code field', 'Yes', '<a href="#discounts">Discounts</a>'),
+        srow('Newsletter box', '"Email me with news and offers", adds them to Kit', swhere('https://app.kit.com/subscribers', 'Kit')),
+      ].join(''), ext('/checkout', 'Open checkout'))
+      + scard('Legal', [
+        srow('Order button', '"Pay now"', 'Site code'),
+        srow('Under the button', 'Agrees to the <a href="/terms-of-service" target="_blank" rel="noopener">terms</a>, confirms the <a href="/cancellation-rights" target="_blank" rel="noopener">cancellation rights</a>', 'Site code'),
+        srow('Withdrawal button', '<a href="/withdraw" target="_blank" rel="noopener">/withdraw</a>, emails both of you', 'Site code'),
+        srow('After payment', '<a href="/thank-you" target="_blank" rel="noopener">Thank-you page</a>, then the Stripe receipt', 'Site code'),
+      ].join(''), 'Wording on the checkout and legal pages lives in the site code. Ask Claude to change it.'),
+    emails: () => scard('Emails your customers get', [
+        srow('Receipt with invoice PDF', 'Stripe, right after payment', swhere(sd + 'settings/emails', 'Stripe → Customer emails')),
+        srow('Refund receipt', 'Stripe, when you refund', swhere(sd + 'settings/emails', 'Stripe → Customer emails')),
+        srow('Shipping or pickup details', 'You, from the order page (Gmail)', '<a href="#orders">Orders</a>'),
+        srow('Withdrawal confirmation', 'The site, from info@ via Resend', swhere('https://resend.com/emails', 'Resend')),
+        srow('Newsletter confirmation', 'Kit, if they ticked the box', swhere('https://app.kit.com/forms', 'Kit')),
+      ].join(''), ext(sd + 'settings/emails', 'Customer email settings in Stripe') + ext(sd + 'settings/branding', 'Email look (branding)')),
+    staff: () => scard('Emails you get', [
+        srow('New payment', 'Stripe, to your Stripe login email', swhere(sd + 'settings/user', 'Stripe → Your profile → notifications')),
+        srow('Dispute or failed payout', 'Stripe', swhere(sd + 'settings/user', 'Stripe → Your profile → notifications')),
+        srow('Withdrawal received', 'The site sends a copy to info@', 'Site code'),
+        srow('New newsletter subscriber', 'Kit (if switched on)', swhere('https://app.kit.com/account_settings/email_settings', 'Kit → Email settings')),
+      ].join(''), ext(sd + 'settings/user', 'Notification settings in Stripe')),
+    domains: () => scard('Domains', [
+        srow('hyperreallove.com', '<span class="b ok">Primary</span> on Netlify, HTTPS on', swhere(NETLIFY + '/domain-management', 'Netlify → Domain management')),
+        srow('www.hyperreallove.com', 'Redirects to hyperreallove.com', swhere(NETLIFY + '/domain-management', 'Netlify → Domain management')),
+        srow('Registrar and DNS', 'GoDaddy', swhere(GODADDY, 'GoDaddy → DNS')),
+        srow('Email (info@, daniel@)', 'Google Workspace (MX records at GoDaddy)', swhere('https://admin.google.com', 'Google Admin')),
+        srow('Sending domain', 'Resend, for the withdrawal emails', swhere('https://resend.com/domains', 'Resend → Domains')),
+      ].join(''), ext(GODADDY, 'Open GoDaddy DNS') + ext(NETLIFY + '/domain-management', 'Open Netlify domains'))
+      + scard('DNS records that keep the site up', `<div class="scroll" style="padding:0"><table><thead><tr><th>Type</th><th>Name</th><th>Points to</th><th>For</th></tr></thead><tbody>
+        <tr style="cursor:default"><td>A</td><td>@</td><td><code>75.2.60.5</code></td><td>Site on Netlify</td></tr>
+        <tr style="cursor:default"><td>CNAME</td><td>www</td><td><code>hyperreallove-preview.netlify.app</code></td><td>www on Netlify</td></tr>
+        <tr style="cursor:default"><td>MX</td><td>@</td><td>Google</td><td>Email</td></tr>
+        <tr style="cursor:default"><td>TXT</td><td>_dmarc, resend._domainkey, send</td><td>DMARC and Resend</td><td>Email delivery</td></tr>
+        </tbody></table></div>`, 'Leave these alone unless you move hosting or email. The domain is still listed in the Shopify admin until the store closes: remove it there under Settings → Domains.'),
+    policies: () => scard('Policies', [
+        ['Terms of service', '/terms-of-service'], ['Cancellation rights (Widerrufsbelehrung)', '/cancellation-rights'], ['Refund policy', '/refund-policy'],
+        ['Shipping policy', '/shipping-policy'], ['Privacy policy', '/privacy-policy'], ['Legal notice (Impressum)', '/legal-notice'], ['Withdrawal button', '/withdraw'],
+      ].map(([t, u]) => srow(t, `<a href="${u}" target="_blank" rel="noopener">hyperreallove.com${u}</a>`, 'Site code')).join(''),
+      'Policies are pages of the site. Ask Claude to change the wording. Update the shipping policy when you change rates.'),
+  };
+  $('main').innerHTML = setShell(P[sec] ? sec : 'store', (P[sec] || P.store)());
 }
 function shippingSettingsPage() {
   if (!S.shop) return noShop();
@@ -860,9 +1118,14 @@ function shippingSettingsPage() {
   const zone = (id, name, z, svc) => `<div class="zone"><div><b>${name}</b><br><span style="color:var(--soft)">${svc}</span></div>
     <div><label class="lab" for="${id}-a">Rate</label><div class="eur"><input class="field" id="${id}-a" inputmode="decimal" value="${money(z.amount)}"></div></div>
     <div><label class="lab" for="${id}-min">Delivery, business days</label><div style="display:flex;gap:6px;align-items:center"><input class="field" id="${id}-min" inputmode="numeric" value="${z.min}" style="width:64px">–<input class="field" id="${id}-max" inputmode="numeric" value="${z.max}" style="width:64px"></div></div></div>`;
-  $('main').innerHTML = `<div class="wrap"><form id="sf">
-  <div class="head"><button type="button" class="back" id="back" aria-label="Back to settings">‹</button><a class="crumb" href="#settings">Settings</a><span class="sp"></span><button class="btn pri" type="submit">Save</button></div>
-  <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">Shipping and delivery</h1></div>
+  const on = new Set(sh.countries || EU);
+  $('main').innerHTML = setShell('shipping', `<form id="sf">
+  <div class="head" style="margin:0 0 12px"><h2 style="margin:0;font-size:17px">Shipping and delivery</h2><span class="sp"></span><button class="btn pri" type="submit">Save</button></div>
+  <section class="card pad">
+    <div class="ch" style="justify-content:space-between">Countries you ship to <span style="font-weight:500;font-size:12.5px;color:var(--soft)"><button type="button" class="mini" id="c-all">All EU</button> <button type="button" class="mini" id="c-de">Germany only</button></span></div>
+    <p style="color:var(--soft);margin:4px 0 10px">Checkout only lets buyers pick a ticked country. Germany pays the Germany rate, every other country the EU rate.</p>
+    <div class="cgrid">${EU.map((c) => `<label class="chk" style="margin:0"><input type="checkbox" name="ctry" value="${c}" ${on.has(c) ? 'checked' : ''}> ${COUNTRY[c]}</label>`).join('')}</div>
+  </section>
   <section class="card pad">
     <div class="ch">Shipping rates</div>
     ${zone('de', 'Germany', sh.de, 'DHL Warenpost')}
@@ -879,13 +1142,27 @@ function shippingSettingsPage() {
     <div class="row2"><div><label class="lab" for="s-name">Name</label><input class="field" id="s-name" value="${esc(s.name)}"></div><div><label class="lab" for="s-street">Street and number</label><input class="field" id="s-street" value="${esc(s.street)}"></div></div>
     <div class="row2"><div><label class="lab" for="s-zip">Postcode</label><input class="field" id="s-zip" value="${esc(s.zip)}"></div><div><label class="lab" for="s-city">City</label><input class="field" id="s-city" value="${esc(s.city)}"></div></div>
   </section>
-  <p class="hint" style="text-align:left">Changes apply to the next checkout. The <a href="/shipping-policy" target="_blank" rel="noopener">shipping policy page</a> lists these rates too: ask Claude to update it when you change them. Countries outside the EU aren't offered.</p>
-  </form></div>`;
-  $('back').onclick = () => { location.hash = 'settings'; };
+  <section class="card pad">
+    <div class="ch">How shipping works now</div>
+    <ol class="how">
+      <li>On the checkout page the buyer picks <b>Ship</b> or, if pickup is on, <b>Pickup</b>.</li>
+      <li>For shipping, Stripe asks for the address and only offers the countries ticked above.</li>
+      <li>The rate follows the country: ${eur(sh.de.amount)} inside Germany, ${eur(sh.eu.amount)} to the rest of the EU, both DHL Warenpost. From ${eur(sh.freeFrom)} in caps it drops to €0.</li>
+      <li>Pickup is free and asks for the billing address instead of a shipping address.</li>
+      <li>After payment the order shows under <a href="#labels">Orders → Shipping labels</a>, the address split into the fields DHL's Online-Frankierung asks for, with this sender address and the cap weight from Products.</li>
+      <li>You buy the label at DHL, paste the tracking number and mark it shipped. Nothing is booked with DHL automatically.</li>
+    </ol>
+  </section>
+  <p class="hint" style="text-align:left">Changes apply to the next checkout. The <a href="/shipping-policy" target="_blank" rel="noopener">shipping policy page</a> lists these rates too: ask Claude to update it when you change them. Countries outside the EU aren't offered, because the rates and customs paperwork are only set up for the EU.</p>
+  </form>`);
+  const tick = (f) => document.querySelectorAll('input[name=ctry]').forEach((b) => { b.checked = f(b.value); });
+  $('c-all').onclick = () => tick(() => true); $('c-de').onclick = () => tick((c) => c === 'DE');
   $('sf').onsubmit = async (e) => {
     e.preventDefault();
     const z = (id) => ({ amount: cents($(id + '-a').value), min: parseInt($(id + '-min').value, 10), max: parseInt($(id + '-max').value, 10) });
-    const shipping = { de: z('de'), eu: z('eu'), freeFrom: cents($('free').value), pickup: { enabled: $('pu-on').checked, name: $('pu-name').value },
+    const countries = [...document.querySelectorAll('input[name=ctry]:checked')].map((b) => b.value);
+    if (!countries.length) return toast('Pick at least one country');
+    const shipping = { de: z('de'), eu: z('eu'), freeFrom: cents($('free').value), countries, pickup: { enabled: $('pu-on').checked, name: $('pu-name').value },
       sender: { name: $('s-name').value, street: $('s-street').value, zip: $('s-zip').value, city: $('s-city').value, country: 'DE' } };
     const btns = document.querySelectorAll('#sf button'); btns.forEach((b) => b.disabled = true);
     try { const d = await shopPost({ action: 'shipping', shipping }); S.shop.settings = d.settings; toast('Shipping settings saved'); shippingSettingsPage(); }

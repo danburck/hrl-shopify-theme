@@ -1,6 +1,6 @@
 /**
- * GET /api/product?handle=seeker -> { price, available }
- * Lets the static product page show the current price and "Sold Out" set in Admin → Products.
+ * GET /api/product?handle=seeker -> { price, available, description, image }
+ * Lets the static caps page show the price, "Sold Out", text and photo set in Admin → Products.
  */
 import Stripe from 'stripe';
 import { getSettings, modeOf, soldCounts } from '../lib/shop.mjs';
@@ -12,7 +12,7 @@ export default async (req) => {
   const p = settings.products[handle];
   if (!p) return Response.json({ error: 'Unknown product' }, { status: 404 });
   const available = p.status === 'active' && p.stockStart - (sold[handle] || 0) > 0;
-  return Response.json({ price: p.price, available }, { headers: { 'Cache-Control': 'public, max-age=30' } });
+  return Response.json({ price: p.price, available, description: p.description, image: p.image }, { headers: { 'Cache-Control': 'public, max-age=30' } });
 };
 
 export const config = { path: '/api/product' };

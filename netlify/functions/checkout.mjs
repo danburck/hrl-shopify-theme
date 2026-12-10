@@ -85,7 +85,7 @@ export default async (req) => {
         quantity: 1,
         adjustable_quantity: { enabled: maxQty > 1, minimum: 1, maximum: maxQty },
       }],
-      ...(pickup ? {} : { shipping_address_collection: { allowed_countries: EU_COUNTRIES } }),
+      ...(pickup ? {} : { shipping_address_collection: { allowed_countries: (settings.shipping.countries || EU_COUNTRIES).filter((c) => EU_COUNTRIES.includes(c)) } }),
       shipping_options: pickup ? [rate('pickup', settings.shipping.pickup.name, 0)] : shipRates(settings.shipping),
       ...(promo ? { discounts: [{ promotion_code: promo.id }] } : {}),
       billing_address_collection: pickup ? 'required' : 'auto',

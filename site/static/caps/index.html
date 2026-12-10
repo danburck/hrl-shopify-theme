@@ -103,8 +103,15 @@ const V = [
   { handle: 'preacher', src: '/caps/preacher.webp', name: 'Preacher', desc: '100% organic cotton, made in Portugal. Red embroidery, “why rush?” on the back.', sold: true },
   { handle: 'observer', src: '/caps/observer.webp', name: 'Observer', desc: '100% organic cotton, made in Portugal. Black embroidery, “why rush?” on the back.', sold: true },
 ];
-const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = src; });
-const imgs = await Promise.all(V.map((v) => load(v.src)));
+const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+// Price, sold out, text and photo come from Admin → Products (the values above are the fallback)
+const info = await Promise.race([
+  Promise.all(V.map((v) => fetch('/api/product?handle=' + v.handle).then((r) => r.ok ? r.json() : null).catch(() => null))),
+  new Promise((res) => setTimeout(() => res([]), 2500)),
+]);
+V.forEach((v, i) => { const d = info[i]; if (!d) return; v.price = d.price; v.sold = !d.available; if (d.description) v.desc = d.description; if (d.image) v.src = d.image; });
+const fallback = ['/caps/cap-photo.webp', '/caps/preacher.webp', '/caps/observer.webp'];
+const imgs = await Promise.all(V.map(async (v, i) => (await load(v.src)) || load(fallback[i])));
 
 scene.add(new THREE.AmbientLight(0xffffff, 2.3));
 const key = new THREE.DirectionalLight(0xfffbe0, 0.9); key.position.set(2, 3, 4); scene.add(key);
@@ -169,9 +176,6 @@ function show(i) {
 const fromUrl = V.findIndex((v) => location.pathname.replace(/\/$/, '').endsWith('/caps/' + v.handle));
 if (fromUrl > 0) { cur = fromUrl; spin = spinTarget = -fromUrl * step; }
 show(cur);
-// Price and sold out come from Admin → Products
-V.forEach((v, i) => fetch('/api/product?handle=' + v.handle).then((r) => r.ok ? r.json() : null).then((d) => {
-  if (!d) return; v.price = d.price; v.sold = !d.available; if (i === cur) show(cur); }).catch(() => {}));
 document.getElementById('prev').onclick = () => show(cur - 1);
 document.getElementById('next').onclick = () => show(cur + 1);
 addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
