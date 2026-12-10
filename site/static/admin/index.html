@@ -187,6 +187,115 @@ aside>.card+.card{margin-top:14px}
 @media(max-width:760px){.qs,.rail .grp{display:none}.app{grid-template-columns:56px minmax(0,1fr)}.rail{padding:12px 8px;align-items:center}.rail .lbl,.rail .logo small,.rail .store span,.rail .sub{display:none}.rail a.it{width:40px;justify-content:center;padding:0}.rail .cnt{position:absolute;top:0;right:-2px;min-width:16px;height:16px;line-height:16px;font-size:10px}.rail .logo{margin:4px 0 14px}.panel{margin:6px 6px 6px 0;border-radius:12px}}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip div:nth-child(3){border-right:0}.strip div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media(max-width:560px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div{border-right:0!important;border-bottom:1px solid var(--line)}.sum{grid-template-columns:80px minmax(0,1fr) auto}}
+
+/* ===== Shopify admin look (2026 "white canvas" admin, Polaris tokens) ===== */
+@font-face{font-family:"Inter HRL";src:url(/admin/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#fff;--line:#ebebeb;--grey:#e3e3e3;--soft:#616161;--ink:#303030;--strong:#1a1a1a;--sub:#f7f7f7;--edge:#e3e3e3}
+body{font:13px/1.45 "Inter HRL",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;background:#0c0c0c}
+.app{grid-template-columns:212px minmax(0,1fr)}
+/* sidebar */
+.rail{padding:10px 8px 10px 12px;gap:0}
+.rail .logo{margin:4px 6px 14px;font-size:15px}
+.qs{height:30px;border-radius:8px;background:#2b2b2b;box-shadow:inset 0 0 0 1px #3a3a3a;margin:0 0 12px}
+.qs input{font-size:13px}
+.rail a.it{height:28px;border-radius:8px;font-size:13px;font-weight:550;gap:8px;padding:0 8px;color:#e3e3e3}
+.rail a.it[aria-current=page]{background:#2e2e2e;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.rail svg{width:16px;height:16px}
+.rail .sub{gap:0;margin:0 0 2px}
+.rail .sub a.it{height:28px;padding-left:32px;font-weight:550;color:#b5b5b5}
+.rail .grp{font-size:12px;padding:14px 8px 4px;font-weight:550}
+.rail hr{display:none}
+.rail .store{padding:4px 8px;font-size:13px;font-weight:550}
+/* canvas */
+.panel{background:#fff;margin:4px 4px 4px 0;border-radius:12px}
+.ptop{background:#fff;min-height:52px;padding:10px 16px 10px 18px}
+.pbar h1{font-size:13px!important;font-weight:550!important;color:var(--strong)}
+.pbar .sec svg,.pbar .sec{width:16px;height:16px}
+.pbar .crumb{color:var(--strong);font-weight:550;font-size:13px}
+.ptop button{min-height:28px;border-radius:999px}
+.ptop #refresh{width:28px}
+main{padding:2px 16px 48px}
+.card.pad:has(>#note){padding:0;overflow:hidden}
+#note{border:0;border-radius:0;min-height:56px;padding:14px 16px;outline:0}
+.card.pad:has(>#note)>.actions{background:#f7f7f7;padding:8px 12px!important}
+.hint{font-size:12.5px}
+.wrap{max-width:1048px}
+/* buttons, badges, fields */
+.btn{min-height:28px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:550;box-shadow:0 0 0 1px #e3e3e3,0 1px 0 #d4d4d4;color:var(--strong)}
+.btn:hover{background:#fafafa}
+.btn.pri{background:linear-gradient(#3a3a3a,#1a1a1a);color:#fff;box-shadow:0 0 0 1px #1a1a1a,inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.pri:hover{background:#1a1a1a}
+.back{width:28px;height:28px;border-radius:999px;background:#fff;box-shadow:none;color:var(--strong)}.back:hover{background:#f1f1f1}
+.b{font-size:12px;font-weight:550;padding:1px 8px;border-radius:8px;gap:5px}
+.b::before{width:5px;height:5px}
+.field,.search{border-color:#8a8a8a;border-radius:8px;font-size:13px;min-height:32px}
+.field:focus,.search:focus{outline:2px solid #005bd3;outline-offset:1px}
+.mode{font-size:11.5px;padding:2px 8px}
+/* cards: white on white, so they get a hairline edge */
+.card{border-radius:12px;box-shadow:0 0 0 1px var(--edge),0 1px 0 rgba(0,0,0,.05)}
+.card+.card{margin-top:12px}
+.head h1{font-size:20px;font-weight:650}
+/* metric strip: unboxed, like Shopify's analytics bar */
+.card.strip{background:none;box-shadow:none;border-radius:0;margin:0 0 10px;overflow:visible}
+.strip div{border:0!important;padding:8px 16px 10px}
+.strip div:first-child{padding-left:4px}
+.strip span{font-size:13px;font-weight:600;color:var(--strong);border-bottom:1px dashed #b5b5b5}
+.strip b{font-size:13px;font-weight:600;margin-top:2px}
+/* index pages: table straight on the canvas, filter bar on top */
+main>.card:has(table),.wrap.wide>.card:has(table),main>.card:has(>.bar){background:none;box-shadow:none;border-radius:0;overflow:visible}
+main>.card>.bar,.wrap.wide>.card>.bar{padding:2px 6px 2px 4px;margin:0 0 10px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--edge),0 1px 2px rgba(0,0,0,.06);gap:4px;flex-wrap:nowrap}
+.bar .search{border:0;outline:0;min-height:34px;background-color:transparent;padding-left:30px;min-width:120px}
+.bar .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none;max-width:60%}
+.tabs button{padding:4px 10px;font-size:13px;font-weight:550;border-radius:8px;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:#ebebeb}
+th,td{padding:6px 12px;border-top:1px solid var(--line);font-size:13px}
+td{height:36px}
+th{height:32px;font-size:12.5px;font-weight:550;color:var(--ink);background:var(--sub);border-top:0}
+th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover{background:#f7f7f7}
+td.ord{font-weight:550}
+.card:not(main>.card):not(.wrap.wide>.card) th{border-radius:0}
+.thumb{width:36px;height:36px;border-radius:8px;border:0;background-color:#f7f7f7}
+.links{margin-top:20px;padding:0 4px}
+main>.hint,.wrap.wide>.hint{padding:0 4px}
+.empty{padding:56px 24px}
+/* detail pages: section title above a hairline box; right column without cards */
+.grid{grid-template-columns:minmax(0,1fr) 270px;gap:44px}
+.grid section.card.pad:has(>.ch>.ico){background:none;box-shadow:none;padding:0;border-radius:0;overflow:visible}
+.grid section.card.pad:has(>.ch>.ico)+section{margin-top:28px}
+.grid .ch{font-size:13px;font-weight:600;gap:10px}
+.grid section:has(>.ch>.ico)>.ch,.grid section>.ch[style*="15px"]{font-size:15px}
+.grid>div>section.card+section.card{margin-top:16px}
+.lab{font-size:13px;font-weight:500;margin:10px 0 4px}.lab:first-child{margin-top:0}
+.grid .ch .ico{width:24px;height:24px;border-radius:6px;background:#f1f1f1;font-size:12px}
+.grid .ch .ico.open{background:var(--openbg)}
+.inner{border:0;border-radius:12px;box-shadow:0 0 0 1px var(--edge),0 1px 2px rgba(0,0,0,.07);margin-top:12px;background:#fff}
+.inner>div{padding:12px 16px}
+.inner>div+div{border-top:1px solid var(--line)}
+.inner>div:first-child:has(.fact){padding-bottom:10px}
+.grid .actions{border:0}
+.qty{background:#f1f1f1;padding:0 6px;border-radius:6px}
+.grid>div>section>.card.pad{box-shadow:0 0 0 1px var(--edge),0 1px 2px rgba(0,0,0,.07)}
+aside.side,.grid>aside.card{background:none;box-shadow:none;border-radius:0;overflow:visible}
+.grid>aside .pad{padding:16px 0}
+.grid>aside .pad:first-child{padding-top:6px}
+.grid>aside .pad+.pad{border-top:1px solid var(--line)}
+.grid>aside>.card{background:none;box-shadow:none;border-radius:0}
+.grid>aside>.card+.card{margin-top:0;border-top:1px solid var(--line)}
+.side h3{font-size:13px;font-weight:600}
+p.sub{margin:4px 4px 16px;font-size:13px}
+.head+p.sub{margin:-12px 0 22px}
+.b.ok{background:#affebf;color:#014b40}
+.setgrid>.setnav.card,.setgrid>.card.setnav{box-shadow:none;background:#f7f7f7;border-radius:12px}
+.setnav a[aria-current=page]{background:#fff;box-shadow:0 0 0 1px var(--edge)}
+.hello{text-align:center;font-size:24px;line-height:1.3;font-weight:650;color:var(--strong);margin:28px 0 24px;letter-spacing:-.01em}
+.tl{margin-left:12px;border-left:2px solid #e3e3e3}
+.ev::before{background:#1a1a1a;border-color:#fff;width:9px;height:9px;left:-26px}
+.day{font-size:12px}
+.wrap>.head h1{font-size:22px!important;font-weight:700}
+@media(max-width:900px){.grid{grid-template-columns:1fr;gap:20px}main>.card>.bar,.wrap.wide>.card>.bar{flex-wrap:wrap;padding:4px}.bar .tabs{max-width:100%}.bar .search{flex-basis:100%}.grid>aside .pad:first-child{padding-top:16px}}
+@media(max-width:760px){.app{grid-template-columns:56px minmax(0,1fr)}.panel{margin:4px 4px 4px 0}main{padding:2px 10px 40px}}
 </style>
 </head>
 <body>
@@ -335,6 +444,7 @@ function flowSvg() {
   return s + '</svg>';
 }
 
+const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; };
 function homePage() {
   const st = S.stats, n = st.toFulfil || 0;
   const mails = [
@@ -347,6 +457,7 @@ function homePage() {
   ];
   $('main').innerHTML = `<div class="wrap">
   <div class="head"><h1>Home</h1></div>
+  <h2 class="hello">${hello()}<br>Let's keep the caps moving.</h2>
   <a class="card pad" href="#orders" style="display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin-bottom:14px">
     <span class="ch"><span class="ico ${n ? 'open' : ''}">${n ? '○' : '✓'}</span>${n ? `${n} order${n === 1 ? '' : 's'} to fulfil` : 'No orders to fulfil'}</span>
     <span style="flex:1"></span><span style="color:var(--soft)">${eur(st.revenueMonth)} this month · ${capsLeftOf() ?? st.capsLeft ?? '–'} caps left</span><span aria-hidden="true">›</span></a>
