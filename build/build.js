@@ -110,7 +110,8 @@ function copyDir(src, dest) {
         : { name: 'page', suffix: page.suffix || handle },
     }, page.section);
   }
-  for (const product of products) {
+  /* The old product page (/seeker) is retired: the Caps page sells the caps, and _redirects sends /seeker there. */
+  for (const product of products.filter((p) => p.page !== false && p.path !== '/seeker')) {
     await render(product.path, {
       product,
       page_title: product.title,
@@ -125,7 +126,7 @@ function copyDir(src, dest) {
       .replace('<link rel="canonical" href="https://hyperreallove.com/caps">', '<link rel="canonical" href="https://hyperreallove.com/">'));
     console.log('  / (Caps page)');
   }
-  const urls = [...site.pages.filter((p) => !p.noindex).map((p) => p.path), ...products.map((p) => p.path)];
+  const urls = [...site.pages.filter((p) => !p.noindex).map((p) => p.path), ...products.filter((p) => p.path !== '/seeker').map((p) => p.path)];
   if (fs.existsSync(path.join(DIST, 'caps', 'index.html'))) urls.push('/caps'); // static page (the cap in 3D)
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

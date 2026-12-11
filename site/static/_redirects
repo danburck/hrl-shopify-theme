@@ -28,13 +28,16 @@
 /caps/preacher             /caps/index.html      200
 /caps/observer             /caps/index.html      200
 
-/products/seeker           /seeker               301
+# The old product page is retired; the Caps page sells the caps
+/seeker                    /caps/seeker          301
+/seeker/                   /caps/seeker          301
+/products/seeker           /caps/seeker          301
 /products/*                /caps                 301
 /collections/*             /caps                 301
 /collections               /caps                 301
-/cart                      /seeker               301
-/cart/*                    /seeker               301
-/checkouts/*               /seeker               301
+/cart                      /caps                  301
+/cart/*                    /caps                  301
+/checkouts/*               /caps                  301
 
 # German shortcut for the withdrawal function
 /widerruf                  /withdraw             301
