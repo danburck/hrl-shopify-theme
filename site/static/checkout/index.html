@@ -18,6 +18,12 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ product: 'seeker', delivery: 'ship', attribution: (function () { var q = new URLSearchParams(location.search); return { source: q.get('utm_source'), medium: q.get('utm_medium'), campaign: q.get('utm_campaign'), referrer: q.get('hrl_ref'), landing: q.get('hrl_land') }; })() })
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); });
+    /* Show the photo set in Admin → Products (falls back to the cap photo above) */
+    fetch('/api/product?handle=seeker').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.image) return;
+      var set = function () { var i = document.querySelector('[data-item-img]'); if (i && i.getAttribute('src') !== d.image) i.src = d.image; };
+      document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', set) : set();
+    }).catch(function () {});
   </script>
   <script src="https://js.stripe.com/endive/stripe.js" async></script>
   <script src="/assets/checkout.js" defer></script>
@@ -110,7 +116,7 @@
       <div class="co-summary__inner">
         <div class="co-item">
           <div class="co-item__img">
-            <img src="/caps/cap-photo.webp" alt="SEEKER" width="64" height="64" data-cap-img>
+            <img src="/caps/cap-photo.webp" alt="SEEKER" width="64" height="64" data-item-img>
             <span class="co-item__qty" data-qty>1</span>
           </div>
           <div class="co-item__name">
