@@ -172,7 +172,7 @@ code.url{flex:1;background:#f7f7f7;border:1px solid var(--line);border-radius:8p
 .sfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;color:var(--soft);font-size:12.5px}
 .cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
 .how{margin:8px 0 0;padding-left:20px;line-height:1.6}.how li+li{margin-top:4px}
-@media(max-width:900px){.setgrid{grid-template-columns:1fr}.setnav{position:static;flex-direction:row;overflow-x:auto}.setnav a{white-space:nowrap}.srow{grid-template-columns:1fr}.srow>span:last-child{text-align:left}.cgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.setgrid{grid-template-columns:minmax(0,1fr)}.setnav{position:static;flex-direction:row;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.setnav::-webkit-scrollbar{display:none}.setnav a{flex:none;white-space:nowrap}.srow{grid-template-columns:1fr}.srow>span:last-child{text-align:left}.cgrid{grid-template-columns:1fr 1fr}}
 .zone{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
 aside>.card+.card{margin-top:14px}
 .lbl+.lbl{margin-top:14px}
@@ -406,6 +406,8 @@ function route(keepScroll) {
   const nl = labelOrders().length; $('nav-lbl').hidden = !nl; $('nav-lbl').textContent = nl;
   document.title = title + ' · HRL admin';
   if (!keepScroll) $('panel').scrollTo(0, 0);
+  const sn = document.querySelector('.setnav'), sa = sn && sn.querySelector('[aria-current=page]');
+  if (sa && sn.scrollWidth > sn.clientWidth) sn.scrollLeft += sa.getBoundingClientRect().left - sn.getBoundingClientRect().left - (sn.clientWidth - sa.offsetWidth) / 2;
 }
 addEventListener('hashchange', () => route());
 
@@ -413,7 +415,7 @@ addEventListener('hashchange', () => route());
 function flowSvg() {
   const W = 1000, LH = 104, LX = 104, CW = 178, lanes = ['Customer', 'Automatic', 'You'];
   const nodes = [
-    ['buy', 0, 0, ['Clicks Buy Now', 'on /seeker']],
+    ['buy', 0, 0, ['Clicks Buy Now', 'on /caps']],
     ['pay', 0, 1, ['Checkout: email,', 'ship or pickup, pays']],
     ['kit', 1, 1, ['Kit newsletter', 'sign-up (if ticked)']],
     ['stripe', 1, 2, ['Stripe charges card,', 'makes the invoice']],
@@ -813,10 +815,13 @@ function productPage(h) {
   const p = S.shop.settings.products[h];
   if (!p) { location.hash = 'products'; return; }
   const sold = S.shop.sold[h] || 0, left = capsLeftOf(h);
-  const revenue = kept().reduce((n, o) => n + net(o) - o.shippingAmount, 0);
+  /* only orders with this cap in them; revenue is this cap's line items, minus its share of any refund */
+  const mine = kept().filter((o) => o.items.some((i) => handleOf(i.name) === h));
+  const revenue = mine.reduce((n, o) => { const all = o.items.reduce((m, i) => m + i.amount, 0) || 1, cap = o.items.filter((i) => handleOf(i.name) === h).reduce((m, i) => m + i.amount, 0);
+    return n + Math.round(cap * (1 - (o.refunded || 0) / (o.total || 1))); }, 0);
   $('main').innerHTML = `<div class="wrap"><form id="pf">
   <div class="head"><button type="button" class="back" id="back" aria-label="Back to products">‹</button><a class="crumb" href="#products">Products</a><span class="sp"></span>
-    <a class="btn" href="/caps/${esc(h)}" target="_blank" rel="noopener">View</a><button class="btn pri" type="submit">Save</button></div>
+    <a class="btn" href="/caps/${esc(h)}" target="_blank" rel="noopener">View</a><button class="btn pri" type="submit" form="pf">Save</button></div>
   <div class="head" style="margin-top:-4px"><h1 style="font-size:24px">${esc(p.title)}</h1>${statusB(p.status)}</div>
   <div class="grid">
     <div>
@@ -858,7 +863,7 @@ function productPage(h) {
         <h3>Sales</h3>
         <div class="kv"><span>Caps sold</span><b>${sold}</b></div>
         <div class="kv"><span>Revenue (net, without shipping)</span><b>${eur(revenue)}</b></div>
-        <div class="kv"><span>Orders</span><b>${kept().length}</b></div>
+        <div class="kv"><span>Orders</span><b>${mine.length}</b></div>
       </section>
     </aside>
   </div></form></div>`;
@@ -886,7 +891,7 @@ function productPage(h) {
     e.preventDefault();
     const price = cents($('p-price').value);
     if (!(price >= 50)) return toast('Enter a price, e.g. 65,00');
-    const btns = document.querySelectorAll('#pf button'); btns.forEach((b) => b.disabled = true);
+    const btns = document.querySelectorAll('#pf button, button[form=pf]'); btns.forEach((b) => b.disabled = true);
     try {
       const d = await shopPost({ action: 'product', handle: h, product: { title: $('p-title').value, description: $('p-desc').value, price, status: $('p-status').value, image: p.image,
         available: parseInt($('p-avail').value, 10), maxPerOrder: parseInt($('p-max').value, 10), weight: parseFloat($('p-w').value.replace(',', '.')) } });
@@ -1131,7 +1136,7 @@ function growthPage() {
     <div class="ch">Campaign link builder</div>
     <p style="color:var(--soft);margin:4px 0 12px">Use a tagged link in your Instagram bio, a story, the newsletter or a flyer QR code, and the orders it brings show up above under its name.</p>
     <div class="row4">
-      <div><label class="lab" for="u-page">Page</label><select class="field" id="u-page"><option value="/seeker">Cap (/seeker)</option><option value="/">Home</option><option value="/journal-club">Journal Club</option><option value="/schedule">Schedule</option></select></div>
+      <div><label class="lab" for="u-page">Page</label><select class="field" id="u-page"><option value="/caps">Caps (/caps)</option><option value="/">Home</option><option value="/journal-club">Journal Club</option><option value="/schedule">Schedule</option></select></div>
       <div><label class="lab" for="u-src">Source</label><input class="field" id="u-src" list="u-srcs" value="instagram"><datalist id="u-srcs">${Object.keys(SRC).map((k) => `<option value="${k}">`).join('')}</datalist></div>
       <div><label class="lab" for="u-med">Medium</label><input class="field" id="u-med" list="u-meds" value="social"><datalist id="u-meds"><option value="social"><option value="bio"><option value="story"><option value="email"><option value="qr"><option value="paid"></datalist></div>
       <div><label class="lab" for="u-camp">Campaign</label><input class="field" id="u-camp" placeholder="winter-drop"></div>

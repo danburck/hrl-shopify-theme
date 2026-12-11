@@ -20,7 +20,9 @@
 /pages/cancellation-rights /cancellation-rights  301
 /pages/*                   /                     301
 
-# The 3D cap page is the Caps page now
+# The old cap page (/seeker) and the 3D cap page are the Caps page now
+/seeker                    /caps/seeker          301!
+/seeker/                   /caps/seeker          301!
 /seeker/3d                 /caps                 301
 /seeker/3d/                /caps                 301
 # One URL per cap on the Caps page (same page, the cap in front follows the URL)
@@ -28,13 +30,13 @@
 /caps/preacher             /caps/index.html      200
 /caps/observer             /caps/index.html      200
 
-/products/seeker           /seeker               301
+/products/seeker           /caps/seeker          301
 /products/*                /caps                 301
 /collections/*             /caps                 301
 /collections               /caps                 301
-/cart                      /seeker               301
-/cart/*                    /seeker               301
-/checkouts/*               /seeker               301
+/cart                      /caps/seeker          301
+/cart/*                    /caps/seeker          301
+/checkouts/*               /caps/seeker          301
 
 # German shortcut for the withdrawal function
 /widerruf                  /withdraw             301
