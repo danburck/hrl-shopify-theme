@@ -16,6 +16,12 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  /* same cap photo as the caps page; uses the one uploaded in Admin → Products when there is one */
+  fetch('/api/product?handle=' + PRODUCT).then((r) => r.ok ? r.json() : null).then((d) => {
+    const img = $('[data-cap-img]');
+    if (img && d && d.image && /^\/[\w./?=&%-]+$/.test(d.image)) img.src = d.image;
+  }).catch(() => {});
+
   const form = $('#checkout-form');
   const payBtn = $('#pay');
   const errorBox = $('#checkout-error');
