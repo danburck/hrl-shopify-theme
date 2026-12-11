@@ -172,7 +172,7 @@ code.url{flex:1;background:#f7f7f7;border:1px solid var(--line);border-radius:8p
 .sfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;color:var(--soft);font-size:12.5px}
 .cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
 .how{margin:8px 0 0;padding-left:20px;line-height:1.6}.how li+li{margin-top:4px}
-@media(max-width:900px){.setgrid{grid-template-columns:1fr}.setnav{position:static;flex-direction:row;overflow-x:auto}.setnav a{white-space:nowrap}.srow{grid-template-columns:1fr}.srow>span:last-child{text-align:left}.cgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.setgrid{grid-template-columns:minmax(0,1fr)}.setnav{position:static;flex-direction:row;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.setnav::-webkit-scrollbar{display:none}.setnav a{flex:none;white-space:nowrap}.srow{grid-template-columns:1fr}.srow>span:last-child{text-align:left}.cgrid{grid-template-columns:1fr 1fr}}
 .zone{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
 aside>.card+.card{margin-top:14px}
 .lbl+.lbl{margin-top:14px}
@@ -406,6 +406,8 @@ function route(keepScroll) {
   const nl = labelOrders().length; $('nav-lbl').hidden = !nl; $('nav-lbl').textContent = nl;
   document.title = title + ' · HRL admin';
   if (!keepScroll) $('panel').scrollTo(0, 0);
+  const sn = document.querySelector('.setnav'), sa = sn && sn.querySelector('[aria-current=page]');
+  if (sa && sn.scrollWidth > sn.clientWidth) sn.scrollLeft += sa.getBoundingClientRect().left - sn.getBoundingClientRect().left - (sn.clientWidth - sa.offsetWidth) / 2;
 }
 addEventListener('hashchange', () => route());
 
