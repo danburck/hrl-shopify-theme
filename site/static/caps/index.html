@@ -105,8 +105,9 @@ const V = [
 ];
 const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 // Price, sold out, text and photo come from Admin → Products (the values above are the fallback)
+const infoAll = Promise.all(V.map((v) => fetch('/api/product?handle=' + v.handle).then((r) => r.ok ? r.json() : null).catch(() => null)));
 const info = await Promise.race([
-  Promise.all(V.map((v) => fetch('/api/product?handle=' + v.handle).then((r) => r.ok ? r.json() : null).catch(() => null))),
+  infoAll,
   new Promise((res) => setTimeout(() => res([]), 2500)),
 ]);
 V.forEach((v, i) => { const d = info[i]; if (!d) return; v.price = d.price; v.sold = !d.available; if (d.description) v.desc = d.description; if (d.image) v.src = d.image; });
@@ -163,6 +164,10 @@ function show(i) {
   // turn the shortest way round
   let diff = next - cur; if (diff > n / 2) diff -= n; if (diff < -n / 2) diff += n;
   spinTarget -= diff * step; cur = next;
+  paint();
+}
+/* writes the text, price and button of the cap in front */
+function paint() {
   const v = V[cur];
   document.getElementById('ttl').textContent = v.name; document.getElementById('word').textContent = v.name; document.getElementById('desc').textContent = v.desc;
   const b = document.getElementById('buy'), p = document.getElementById('price');
@@ -176,6 +181,8 @@ function show(i) {
 const fromUrl = V.findIndex((v) => location.pathname.replace(/\/$/, '').endsWith('/caps/' + v.handle));
 if (fromUrl > 0) { cur = fromUrl; spin = spinTarget = -fromUrl * step; }
 show(cur);
+// If the shop answered after the page stopped waiting, use the saved text, price and sold-out state now (the photo stays as loaded)
+if (!info.length) infoAll.then((late) => { late.forEach((d, i) => { if (!d) return; V[i].price = d.price; V[i].sold = !d.available; if (d.description) V[i].desc = d.description; }); paint(); });
 document.getElementById('prev').onclick = () => show(cur - 1);
 document.getElementById('next').onclick = () => show(cur + 1);
 addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
